@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.env.local
+public/generated/
+output/
+.remotion/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+.data/
+
+.next-build/

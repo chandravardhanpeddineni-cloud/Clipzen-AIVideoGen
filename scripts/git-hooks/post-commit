@@ -1,0 +1,21 @@
+#!/bin/sh
+
+ref=$(git symbolic-ref --quiet HEAD) || {
+  echo "Automatic push skipped because HEAD is detached." >&2
+  exit 0
+}
+
+case "$ref" in
+  refs/heads/*) ;;
+  *)
+    echo "Automatic push skipped because HEAD is not a branch." >&2
+    exit 0
+    ;;
+esac
+
+branch=${ref#refs/heads/}
+echo "Pushing $branch to origin..."
+if ! git push --set-upstream origin "$ref:$ref"; then
+  echo "Push failed. The commit is saved locally; run git push origin $branch to retry." >&2
+  exit 1
+fi

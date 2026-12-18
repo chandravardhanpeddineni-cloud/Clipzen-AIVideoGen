@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1140" viewBox="0 0 1200 760">
+  <rect width="1200" height="760" fill="#e8e8e5"/>
+  <g font-family="Helvetica Neue, Arial, sans-serif" fill="#252823">
+    <text x="30" y="30" font-size="18" font-weight="700">CLIPZEN / VISUAL DIRECTIONS</text>
+    <text x="30" y="57" font-size="15" font-weight="600">01  Field Notes</text>
+    <text x="420" y="57" font-size="15" font-weight="600">02  Studio Blue</text>
+    <text x="810" y="57" font-size="15" font-weight="600">03  Midnight Atlas</text>
+  </g>
+
+  <svg x="30" y="75" width="360" height="640" viewBox="0 0 360 640" overflow="hidden">
+    <rect width="360" height="640" fill="#f4efe3"/>
+    <path d="M0 405 Q85 365 175 410 T360 400 M0 425 Q85 385 175 430 T360 420 M0 445 Q85 405 175 450 T360 440 M0 465 Q85 425 175 470 T360 460" fill="none" stroke="#ded3bc" stroke-width="1.5"/>
+    <g fill="#204638" font-family="Georgia, serif">
+      <text x="24" y="51" font-family="Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="2">CLIPZEN / 01</text>
+      <text x="24" y="101" font-size="36" font-weight="700">Finding a</text>
+      <text x="24" y="140" font-size="36" font-weight="700">website</text>
+    </g>
+    <g transform="translate(35 169)">
+      <rect x="5" y="7" width="249" height="108" rx="13" fill="#d2c5a9"/>
+      <rect width="249" height="108" rx="13" fill="#fffaf0" stroke="#204638" stroke-width="2"/>
+      <path d="M0 28 H249" stroke="#204638" stroke-width="2"/>
+      <circle cx="15" cy="14" r="4" fill="#c46240"/><circle cx="28" cy="14" r="4" fill="#dbad54"/><circle cx="41" cy="14" r="4" fill="#537961"/>
+      <rect x="55" y="6" width="180" height="16" rx="5" fill="#e5dbc6"/>
+      <text x="66" y="18" font-family="Helvetica Neue, Arial" font-size="10" fill="#204638">example.com</text>
+      <path d="M18 49 H112 M18 61 H158 M18 73 H95" stroke="#537961" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M160 293 C160 323 85 306 85 348" fill="none" stroke="#c46240" stroke-width="3" stroke-dasharray="5 5"/>
+    <path d="M78 338 L85 350 L92 338" fill="#c46240"/>
+    <text x="95" y="322" font-family="Helvetica Neue, Arial" font-size="11" font-weight="700" fill="#a54b2c">DNS query</text>
+    <g transform="translate(34 356)">
+      <path d="M0 14 L21 0 H106 L88 14 Z" fill="#6e8b6e" stroke="#204638" stroke-width="2"/>
+      <path d="M88 14 L106 0 V82 L88 97 Z" fill="#456a50" stroke="#204638" stroke-width="2"/>
+      <rect y="14" width="88" height="83" rx="5" fill="#bdd0a9" stroke="#204638" stroke-width="2"/>
+      <g fill="#fffaf0" stroke="#204638" stroke-width="1.5"><rect x="8" y="24" width="72" height="17" rx="3"/><rect x="8" y="46" width="72" height="17" rx="3"/><rect x="8" y="68" width="72" height="17" rx="3"/></g>
+      <g fill="#c46240"><circle cx="18" cy="32" r="3"/><circle cx="18" cy="54" r="3"/><circle cx="18" cy="76" r="3"/></g>
+    </g>
+    <text x="78" y="476" text-anchor="middle" font-family="Helvetica Neue, Arial" font-size="13" font-weight="700" fill="#204638">DNS server</text>
+    <path d="M151 402 Q192 371 218 396" fill="none" stroke="#c46240" stroke-width="3"/>
+    <path d="M207 383 L220 398 L201 395" fill="#c46240"/>
+    <g transform="translate(206 405)"><rect width="134" height="64" rx="8" fill="#dbad54" stroke="#204638" stroke-width="2"/><text x="67" y="23" text-anchor="middle" font-family="Helvetica Neue, Arial" font-size="11" fill="#204638">IP address</text><text x="67" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#204638">192.0.2.1</text></g>
+    <rect x="24" y="536" width="312" height="68" rx="5" fill="#204638"/>
+    <text x="38" y="560" fill="#fffaf0" font-family="Helvetica Neue, Arial" font-size="13">DNS translates a name into</text>
+    <text x="38" y="581" fill="#fffaf0" font-family="Helvetica Neue, Arial" font-size="13">a network address.</text>
+  </svg>
+
+  <svg x="420" y="75" width="360" height="640" viewBox="0 0 360 640" overflow="hidden">
+    <rect width="360" height="640" fill="#eaf2ff"/>
+    <path d="M0 0 H360 V175 L0 211 Z" fill="#1646c7"/>
+    <g font-family="Helvetica Neue, Arial, sans-serif" fill="#fff">
+      <text x="23" y="47" font-size="11" letter-spacing="2" font-weight="700">CLIPZEN / 01</text>
+      <text x="23" y="96" font-size="34" font-weight="700">Finding a</text><text x="23" y="134" font-size="34" font-weight="700">website</text>
+    </g>
+    <g transform="translate(33 212)">
+      <path d="M0 14 L18 0 H266 L248 14 Z" fill="#a9c4ff" stroke="#1646c7" stroke-width="2"/>
+      <path d="M248 14 L266 0 V103 L248 117 Z" fill="#6084e5" stroke="#1646c7" stroke-width="2"/>
+      <rect y="14" width="248" height="103" rx="9" fill="#fff" stroke="#1646c7" stroke-width="2"/>
+      <path d="M0 39 H248" stroke="#1646c7" stroke-width="2"/><circle cx="15" cy="27" r="4" fill="#ff765e"/>
+      <rect x="30" y="19" width="204" height="14" rx="4" fill="#dbe7ff"/>
+      <text x="42" y="30" font-family="Arial" font-size="10" fill="#1646c7">example.com</text>
+      <rect x="17" y="54" width="95" height="45" rx="5" fill="#1646c7"/>
+      <path d="M127 61 H223 M127 75 H205 M127 89 H184" stroke="#a9c4ff" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <path d="M156 344 C156 376 84 362 84 398" fill="none" stroke="#ff765e" stroke-width="4"/>
+    <path d="M76 388 L84 401 L92 388" fill="#ff765e"/>
+    <text x="105" y="378" font-family="Arial" font-size="12" font-weight="700" fill="#ad3827">DNS query</text>
+    <g transform="translate(29 412)">
+      <path d="M0 12 L18 0 H102 L84 12 Z" fill="#a9c4ff" stroke="#1646c7" stroke-width="2"/>
+      <path d="M84 12 L102 0 V78 L84 91 Z" fill="#6084e5" stroke="#1646c7" stroke-width="2"/>
+      <rect y="12" width="84" height="79" rx="5" fill="#1646c7"/>
+      <g fill="#eaf2ff"><rect x="9" y="22" width="66" height="15" rx="3"/><rect x="9" y="43" width="66" height="15" rx="3"/><rect x="9" y="64" width="66" height="15" rx="3"/></g>
+    </g>
+    <text x="71" y="526" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1646c7">DNS server</text>
+    <path d="M138 455 H199" stroke="#ff765e" stroke-width="4"/><path d="M190 447 L202 455 L190 463" fill="#ff765e"/>
+    <g transform="translate(205 425)"><rect width="135" height="65" rx="8" fill="#1646c7"/><text x="67" y="24" text-anchor="middle" font-family="Arial" font-size="11" fill="#eaf2ff">IP address</text><text x="67" y="45" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#fff">192.0.2.1</text></g>
+    <rect y="558" width="360" height="82" fill="#1646c7"/>
+    <text x="24" y="589" font-family="Arial" font-size="14" fill="#fff">A name becomes an address.</text>
+    <path d="M24 607 H132" stroke="#ff765e" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <svg x="810" y="75" width="360" height="640" viewBox="0 0 360 640" overflow="hidden">
+    <rect width="360" height="640" fill="#121c30"/>
+    <g stroke="#26354c" stroke-width="1"><path d="M0 220 H360 M0 250 H360 M0 280 H360 M0 310 H360 M0 340 H360 M0 370 H360 M0 400 H360 M0 430 H360 M0 460 H360 M0 490 H360"/><path d="M30 200 V500 M60 200 V500 M90 200 V500 M120 200 V500 M150 200 V500 M180 200 V500 M210 200 V500 M240 200 V500 M270 200 V500 M300 200 V500 M330 200 V500"/></g>
+    <g font-family="Helvetica Neue, Arial" fill="#f4f6fb"><text x="24" y="48" font-size="11" letter-spacing="2" fill="#62dfb3" font-weight="700">CLIPZEN / 01</text><text x="24" y="100" font-size="35" font-weight="700">Finding a</text><text x="24" y="141" font-size="35" font-weight="700">website</text></g>
+    <g transform="translate(42 177)">
+      <rect width="221" height="96" rx="12" fill="#20314b" stroke="#62dfb3" stroke-width="2"/>
+      <path d="M0 25 H221" stroke="#62dfb3" stroke-width="1.5"/><circle cx="14" cy="12" r="4" fill="#ffcf70"/>
+      <rect x="26" y="5" width="184" height="15" rx="4" fill="#344961"/><text x="35" y="16" font-family="Menlo, monospace" font-size="9" fill="#a9c3d7">example.com</text>
+      <path d="M17 44 H124 M17 57 H182 M17 70 H145" stroke="#62dfb3" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M153 280 V319 H75 V364" fill="none" stroke="#62dfb3" stroke-width="3" stroke-dasharray="6 5"/>
+    <path d="M68 354 L75 367 L82 354" fill="#62dfb3"/>
+    <rect x="166" y="300" width="109" height="24" rx="5" fill="#26354c"/><text x="220" y="316" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#62dfb3">DNS QUERY</text>
+    <g transform="translate(34 376)"><rect width="83" height="79" rx="10" fill="#20314b" stroke="#62dfb3" stroke-width="2"/>
+      <g fill="#344961" stroke="#62dfb3" stroke-width="1.5"><rect x="9" y="10" width="65" height="15" rx="3"/><rect x="9" y="31" width="65" height="15" rx="3"/><rect x="9" y="52" width="65" height="15" rx="3"/></g>
+      <g fill="#ffcf70"><circle cx="18" cy="17" r="3"/><circle cx="18" cy="38" r="3"/><circle cx="18" cy="59" r="3"/></g>
+    </g>
+    <text x="75" y="476" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#f4f6fb">DNS server</text>
+    <path d="M125 414 H199" stroke="#ffcf70" stroke-width="3"/><path d="M189 407 L202 414 L189 421" fill="#ffcf70"/>
+    <g transform="translate(205 384)"><rect width="137" height="64" rx="9" fill="#26354c" stroke="#ffcf70" stroke-width="2"/><text x="68" y="22" text-anchor="middle" font-family="Menlo, monospace" font-size="10" fill="#ffcf70">IP ADDRESS</text><text x="68" y="46" text-anchor="middle" font-family="Menlo, monospace" font-size="15" fill="#f4f6fb">192.0.2.1</text></g>
+    <rect x="24" y="540" width="312" height="64" rx="10" fill="#20314b" stroke="#344961"/>
+    <rect x="24" y="552" width="4" height="40" rx="2" fill="#62dfb3"/>
+    <text x="39" y="566" font-family="Arial" font-size="13" fill="#f4f6fb">DNS translates a name into</text><text x="39" y="587" font-family="Arial" font-size="13" fill="#f4f6fb">a network address.</text>
+  </svg>
+  <g font-family="Helvetica Neue, Arial" font-size="13" fill="#454a44">
+    <text x="30" y="740">Warm paper · serif type · illustrated objects</text>
+    <text x="420" y="740">Cobalt and coral · bold type · geometric depth</text>
+    <text x="810" y="740">Dark navy · mint signals · technical diagrams</text>
+  </g>
+</svg>

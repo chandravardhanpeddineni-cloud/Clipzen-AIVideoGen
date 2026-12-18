@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="850" viewBox="0 0 1120 850" role="img" aria-label="Clipzen three proposed color directions">
+<rect width="1120" height="850" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="40" y="52" font-size="14" letter-spacing="2" fill="#526178">CLIPZEN / BRAND EXPLORATION</text>
+<text x="40" y="94" font-size="32" font-weight="700" fill="#17243B">Three visual directions</text>
+<rect x="40" y="120" width="1040" height="220" rx="16" fill="#F5F6F8" stroke="#DDE2EA"/>
+<text x="60" y="152" font-size="13" font-weight="700" fill="#526178">DIRECTION A</text>
+<text x="60" y="186" font-size="26" font-weight="700" fill="#17243B">Cobalt Paper</text>
+<text x="60" y="212" font-size="15" fill="#526178">Manrope</text>
+<rect x="60" y="236" width="173" height="42" rx="9" fill="#315DFF"/>
+<text x="76" y="263" font-size="15" font-weight="700" fill="#ffffff">Create new video</text>
+<text x="60" y="310" font-size="13" fill="#526178">Illustrative UI colors</text>
+<rect x="300" y="168" width="92" height="92" rx="10" fill="#F5F6F8" stroke="#DDE2EA"/>
+<text x="300" y="283" font-size="14" font-weight="700" fill="#17243B">Canvas</text>
+<text x="300" y="304" font-size="12" fill="#526178">#F5F6F8</text>
+<rect x="408" y="168" width="92" height="92" rx="10" fill="#FFFFFF" stroke="#DDE2EA"/>
+<text x="408" y="283" font-size="14" font-weight="700" fill="#17243B">Surface</text>
+<text x="408" y="304" font-size="12" fill="#526178">#FFFFFF</text>
+<rect x="516" y="168" width="92" height="92" rx="10" fill="#17243B" stroke="#DDE2EA"/>
+<text x="516" y="283" font-size="14" font-weight="700" fill="#17243B">Ink</text>
+<text x="516" y="304" font-size="12" fill="#526178">#17243B</text>
+<rect x="624" y="168" width="92" height="92" rx="10" fill="#526178" stroke="#DDE2EA"/>
+<text x="624" y="283" font-size="14" font-weight="700" fill="#17243B">Muted</text>
+<text x="624" y="304" font-size="12" fill="#526178">#526178</text>
+<rect x="732" y="168" width="92" height="92" rx="10" fill="#DDE2EA" stroke="#DDE2EA"/>
+<text x="732" y="283" font-size="14" font-weight="700" fill="#17243B">Border</text>
+<text x="732" y="304" font-size="12" fill="#526178">#DDE2EA</text>
+<rect x="840" y="168" width="92" height="92" rx="10" fill="#315DFF" stroke="#DDE2EA"/>
+<text x="840" y="283" font-size="14" font-weight="700" fill="#17243B">Primary</text>
+<text x="840" y="304" font-size="12" fill="#526178">#315DFF</text>
+<rect x="948" y="168" width="92" height="92" rx="10" fill="#BCEB6B" stroke="#DDE2EA"/>
+<text x="948" y="283" font-size="14" font-weight="700" fill="#17243B">Accent</text>
+<text x="948" y="304" font-size="12" fill="#526178">#BCEB6B</text>
+<rect x="40" y="358" width="1040" height="220" rx="16" fill="#F3F5EF" stroke="#DCE4D9"/>
+<text x="60" y="390" font-size="13" font-weight="700" fill="#4D645E">DIRECTION B</text>
+<text x="60" y="424" font-size="26" font-weight="700" fill="#183C35">Verdant Signal</text>
+<text x="60" y="450" font-size="15" fill="#4D645E">DM Sans</text>
+<rect x="60" y="474" width="173" height="42" rx="9" fill="#087F69"/>
+<text x="76" y="501" font-size="15" font-weight="700" fill="#ffffff">Create new video</text>
+<text x="60" y="548" font-size="13" fill="#4D645E">Illustrative UI colors</text>
+<rect x="300" y="406" width="92" height="92" rx="10" fill="#F3F5EF" stroke="#DCE4D9"/>
+<text x="300" y="521" font-size="14" font-weight="700" fill="#183C35">Canvas</text>
+<text x="300" y="542" font-size="12" fill="#4D645E">#F3F5EF</text>
+<rect x="408" y="406" width="92" height="92" rx="10" fill="#FFFFFF" stroke="#DCE4D9"/>
+<text x="408" y="521" font-size="14" font-weight="700" fill="#183C35">Surface</text>
+<text x="408" y="542" font-size="12" fill="#4D645E">#FFFFFF</text>
+<rect x="516" y="406" width="92" height="92" rx="10" fill="#183C35" stroke="#DCE4D9"/>
+<text x="516" y="521" font-size="14" font-weight="700" fill="#183C35">Ink</text>
+<text x="516" y="542" font-size="12" fill="#4D645E">#183C35</text>
+<rect x="624" y="406" width="92" height="92" rx="10" fill="#4D645E" stroke="#DCE4D9"/>
+<text x="624" y="521" font-size="14" font-weight="700" fill="#183C35">Muted</text>
+<text x="624" y="542" font-size="12" fill="#4D645E">#4D645E</text>
+<rect x="732" y="406" width="92" height="92" rx="10" fill="#DCE4D9" stroke="#DCE4D9"/>
+<text x="732" y="521" font-size="14" font-weight="700" fill="#183C35">Border</text>
+<text x="732" y="542" font-size="12" fill="#4D645E">#DCE4D9</text>
+<rect x="840" y="406" width="92" height="92" rx="10" fill="#087F69" stroke="#DCE4D9"/>
+<text x="840" y="521" font-size="14" font-weight="700" fill="#183C35">Primary</text>
+<text x="840" y="542" font-size="12" fill="#4D645E">#087F69</text>
+<rect x="948" y="406" width="92" height="92" rx="10" fill="#D5F263" stroke="#DCE4D9"/>
+<text x="948" y="521" font-size="14" font-weight="700" fill="#183C35">Accent</text>
+<text x="948" y="542" font-size="12" fill="#4D645E">#D5F263</text>
+<rect x="40" y="596" width="1040" height="220" rx="16" fill="#F7F3F2" stroke="#E5DCE2"/>
+<text x="60" y="628" font-size="13" font-weight="700" fill="#61546A">DIRECTION C</text>
+<text x="60" y="662" font-size="26" font-weight="700" fill="#30243B">Violet Clay</text>
+<text x="60" y="688" font-size="15" fill="#61546A">Space Grotesk / DM Sans</text>
+<rect x="60" y="712" width="173" height="42" rx="9" fill="#7045D8"/>
+<text x="76" y="739" font-size="15" font-weight="700" fill="#ffffff">Create new video</text>
+<text x="60" y="786" font-size="13" fill="#61546A">Illustrative UI colors</text>
+<rect x="300" y="644" width="92" height="92" rx="10" fill="#F7F3F2" stroke="#E5DCE2"/>
+<text x="300" y="759" font-size="14" font-weight="700" fill="#30243B">Canvas</text>
+<text x="300" y="780" font-size="12" fill="#61546A">#F7F3F2</text>
+<rect x="408" y="644" width="92" height="92" rx="10" fill="#FFFFFF" stroke="#E5DCE2"/>
+<text x="408" y="759" font-size="14" font-weight="700" fill="#30243B">Surface</text>
+<text x="408" y="780" font-size="12" fill="#61546A">#FFFFFF</text>
+<rect x="516" y="644" width="92" height="92" rx="10" fill="#30243B" stroke="#E5DCE2"/>
+<text x="516" y="759" font-size="14" font-weight="700" fill="#30243B">Ink</text>
+<text x="516" y="780" font-size="12" fill="#61546A">#30243B</text>
+<rect x="624" y="644" width="92" height="92" rx="10" fill="#61546A" stroke="#E5DCE2"/>
+<text x="624" y="759" font-size="14" font-weight="700" fill="#30243B">Muted</text>
+<text x="624" y="780" font-size="12" fill="#61546A">#61546A</text>
+<rect x="732" y="644" width="92" height="92" rx="10" fill="#E5DCE2" stroke="#E5DCE2"/>
+<text x="732" y="759" font-size="14" font-weight="700" fill="#30243B">Border</text>
+<text x="732" y="780" font-size="12" fill="#61546A">#E5DCE2</text>
+<rect x="840" y="644" width="92" height="92" rx="10" fill="#7045D8" stroke="#E5DCE2"/>
+<text x="840" y="759" font-size="14" font-weight="700" fill="#30243B">Primary</text>
+<text x="840" y="780" font-size="12" fill="#61546A">#7045D8</text>
+<rect x="948" y="644" width="92" height="92" rx="10" fill="#ED976D" stroke="#E5DCE2"/>
+<text x="948" y="759" font-size="14" font-weight="700" fill="#30243B">Accent</text>
+<text x="948" y="780" font-size="12" fill="#61546A">#ED976D</text>
+</g></svg>
