@@ -6,6 +6,7 @@ import {parseFile} from 'music-metadata';
 import {samplePlan} from './sample';
 import type {Caption, Plan, TimedScene} from './types';
 import {generatePlan} from './planning/gemini';
+import {appVoiceId} from './media/voice-config';
 export {generatePlan} from './planning/gemini';
 
 const run = promisify(execFile);
@@ -27,11 +28,10 @@ function captionsFor(text: string, duration: number, alignment?: Alignment): Cap
   return captions;
 }
 
-export async function prepareVideo(options: {demo: boolean; topic: string; voice: 'test' | 'viraj' | 'monica'; plan?: Plan}): Promise<{title: string; scenes: TimedScene[]}> {
+export async function prepareVideo(options: {demo: boolean; topic: string; voice: 'test'; plan?: Plan}): Promise<{title: string; scenes: TimedScene[]}> {
   const plan = options.plan ?? (options.demo ? samplePlan : await generatePlan(options.topic));
   const apiKey = process.env.ELEVENLABS_API_KEY;
-  const voiceId = options.voice === 'test' ? (process.env.ELEVENLABS_TEST_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ')
-    : options.voice === 'viraj' ? process.env.ELEVENLABS_VIRAJ_VOICE_ID : process.env.ELEVENLABS_MONICA_VOICE_ID;
+  const voiceId = process.env.ELEVENLABS_TEST_VOICE_ID || appVoiceId('indian-female');
   if (!options.demo && (!apiKey || !voiceId)) throw new Error(`Set ELEVENLABS_API_KEY and the ${options.voice.toUpperCase()} voice ID in .env.local.`);
   const runId = Date.now().toString();
   const directory = resolve('public/generated', runId);

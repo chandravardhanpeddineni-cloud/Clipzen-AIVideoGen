@@ -244,14 +244,20 @@ export async function runPlanningJob(id: string, planner: (topic: string, notes:
         revision: project.revision + 1, updatedAt: now});
       return {result: null, changed: true};
     });
-  } catch {
+  } catch (error) {
+    const planner = error && typeof error === 'object' ? error as {code?: unknown; message?: unknown; retryable?: unknown} : null;
+    const providerFailure = typeof planner?.code === 'string' && planner.code.startsWith('GEMINI_');
+    const invalidPlan = typeof planner?.message === 'string' &&
+      (planner.message.startsWith('Gemini repeatedly returned') || planner.message.startsWith('Gemini returned invalid JSON'));
     await transaction(store => {
       const job = store.jobs?.find(j => j.id === id) ?? missing();
       const project = store.projects.find(p => p.id === job.projectId);
       if (job.status !== 'running' || job.attempt !== attempt) return {result: null};
       const now = new Date().toISOString();
       Object.assign(job, {status: 'failed', phase: 'Planning failed', updatedAt: now,
-        error: {code: 'PLANNING_FAILED', message: 'Could not generate the storyboard. Check the planner configuration or try again.', retryable: true}});
+        error: {code: providerFailure ? planner!.code as string : 'PLANNING_FAILED',
+          message: providerFailure || invalidPlan ? planner!.message as string : 'Could not generate the storyboard. Check the planner configuration or retry.',
+          retryable: providerFailure ? planner!.retryable === true : true}});
       if (project?.activeJobId === id) Object.assign(project, {activeJobId: null, revision: project.revision + 1, updatedAt: now});
       return {result: null, changed: true};
     });

@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {find, transaction, ProjectError} from '../projects/store';
 import {currentMemberId} from '../auth/member-context';
+import {isR2Configured} from '../media/r2';
 import type {PublishJob, Preferences} from './publishing-types';
 
 const defaults: Preferences = {voiceKey: 'indian-female', instagramEnabled: true};
@@ -36,9 +37,9 @@ export function updatePreferences(input: Record<string, unknown>) {
 }
 export function connectionConfig() {
   const accountId = process.env.INSTAGRAM_ACCOUNT_ID, token = process.env.INSTAGRAM_ACCESS_TOKEN;
-  const version = process.env.INSTAGRAM_GRAPH_VERSION, baseUrl = process.env.CLIPZEN_PUBLIC_BASE_URL;
-  if (!accountId || !token || !version || !baseUrl || !/^v\d+\.\d+$/.test(version)) return null;
-  try {if (new URL(baseUrl).protocol !== 'https:') return null;} catch {return null;}
+  const version = process.env.INSTAGRAM_GRAPH_VERSION, baseUrl = process.env.CLIPZEN_PUBLIC_BASE_URL?.trim() || '';
+  if (!accountId || !token || !version || !/^v\d+\.\d+$/.test(version) || (!baseUrl && !isR2Configured())) return null;
+  if (baseUrl) {try {if (new URL(baseUrl).protocol !== 'https:') return null;} catch {return null;}}
   return {accountId, token, version, baseUrl: baseUrl.replace(/\/$/, ''), username: process.env.INSTAGRAM_ACCOUNT_NAME || 'Instagram account'};
 }
 export async function connectionView() {

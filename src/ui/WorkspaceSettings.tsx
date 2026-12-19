@@ -22,8 +22,8 @@ export function WorkspaceSettings({initial, connection, isAdmin}: {initial: Pref
   }
   return <section className="editor-page"><p className="eyebrow">Workspace</p><h1>Settings</h1>
     <div className="planning-panel"><h2>Your preferences</h2><p>Your default narration choice is saved to your account.</p>
-      <label>Default narration voice<select value={voice} onChange={e => setVoice(e.target.value as VoiceKey)}>
-        <option value="indian-female">Indian English · Female</option><option value="indian-male">Indian English · Male</option></select></label>
+      <label>Default narration voice<select value={voice === 'indian-male' ? 'indian-female' : voice} onChange={e => setVoice(e.target.value as VoiceKey)}>
+        <option value="indian-female">Liam · Premade</option></select></label>
       <button className="button primary" onClick={() => void save({voiceKey: voice})}>Save preference</button>
     </div>
     {isAdmin && <div className="planning-panel"><h2>Instagram connection</h2>

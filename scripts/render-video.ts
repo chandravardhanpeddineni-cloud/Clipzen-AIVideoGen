@@ -22,7 +22,7 @@ const {values} = parseArgs({options: {
 }});
 
 async function main() {
-  if (values.voice !== 'test' && values.voice !== 'viraj' && values.voice !== 'monica') throw new Error('Choose --voice test, viraj or monica.');
+  if (values.voice !== 'test') throw new Error('Choose --voice test.');
   console.log(values.prepared ? 'Loading prepared narration and captions…' : values.demo ? 'Preparing the offline sample narration…' : 'Generating the script and narration…');
   const props: VideoProps = values.prepared
     ? JSON.parse(await readFile(values.prepared, 'utf8')) as VideoProps

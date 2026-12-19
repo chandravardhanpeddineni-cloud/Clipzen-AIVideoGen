@@ -4,8 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {VoiceKey} from '../projects/types';
 
 const voices: {key: VoiceKey; label: string}[] = [
-  {key: 'indian-female', label: 'Indian English · Female'},
-  {key: 'indian-male', label: 'Indian English · Male'},
+  {key: 'indian-female', label: 'Liam · Premade'},
 ];
 export function VoicePicker({value, onChange}: {value: VoiceKey; onChange: (voice: VoiceKey) => void}) {
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -39,9 +38,9 @@ export function VoicePicker({value, onChange}: {value: VoiceKey; onChange: (voic
     finally {setLoading(null);}
   }
   return <fieldset className="voice-picker"><legend>Narration voice</legend>
-    <p className="field-description">Choose the voice for your video. Preview a sample before selecting.</p>
-    <div className="voice-options">{voices.map(voice => <div className={'voice-option' + (value === voice.key ? ' selected' : '')} key={voice.key}>
-      <label><input type="radio" name="voice" value={voice.key} checked={value === voice.key} onChange={() => onChange(voice.key)}/><span>{voice.label}</span></label>
+    <p className="field-description">The current ElevenLabs plan supports this premade voice through the API.</p>
+    <div className="voice-options">{voices.map(voice => <div className={'voice-option' + (value === voice.key || value === 'indian-male' ? ' selected' : '')} key={voice.key}>
+      <label><input type="radio" name="voice" value={voice.key} checked onChange={() => onChange(voice.key)}/><span>{voice.label}</span></label>
       <button type="button" className="sample-button" disabled={loading !== null} onClick={() => preview(voice.key)} aria-label={(playing === voice.key ? 'Pause ' : 'Preview ') + voice.label}>
         {loading === voice.key ? 'Loading…' : playing === voice.key ? 'Ⅱ Pause' : '▶ Preview'}
       </button>

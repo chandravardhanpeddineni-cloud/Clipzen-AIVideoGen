@@ -1,11 +1,13 @@
 import {connectionConfig, claimPublishJob, updatePublishJob, beginPublication, recoverStalePublications} from './publishing-store';
 import type {PublishJob} from './publishing-types';
+import {publicVideoUrl} from '../media/r2';
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export async function publishReel(job: PublishJob, stage: (status: 'publishing') => Promise<unknown>) {
   const config = connectionConfig();
   if (!config || config.accountId !== job.accountId) throw new Error('Instagram configuration changed or is unavailable.');
   const base = 'https://graph.facebook.com/' + config.version + '/';
+  const videoUrl = await publicVideoUrl(job.videoId, config.baseUrl);
   async function request(path: string, method: 'GET' | 'POST', params: Record<string, string>) {
     const body = new URLSearchParams(params);
     const response = await fetch(base + path + (method === 'GET' ? '?' + body : ''), {method,
@@ -14,7 +16,7 @@ export async function publishReel(job: PublishJob, stage: (status: 'publishing')
     return await response.json() as {id?: string; status_code?: string};
   }
   const container = await request(encodeURIComponent(config.accountId) + '/media', 'POST', {
-    media_type: 'REELS', video_url: config.baseUrl + '/api/videos/' + job.videoId + '/media', caption: job.caption,
+    media_type: 'REELS', video_url: videoUrl, caption: job.caption,
   });
   if (!container.id) throw new Error('Instagram did not return a container.');
   for (let i = 0; i < 40; i++) {

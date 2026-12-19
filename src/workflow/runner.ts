@@ -4,7 +4,8 @@ import {mkdir, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {transaction, find, getPlanningVersion, ProjectError} from '../projects/store';
 import {revisePlan} from '../planning/gemini';
-import {generateNarration, renderScenes, dataRoot} from '../media/narration';
+import {generateNarration, renderScenes, dataRoot, NarrationProviderError} from '../media/narration';
+import {uploadVideoToR2, R2MediaError} from '../media/r2';
 import type {CaptionTrack, Voiceover, Video} from './types';
 import type {VideoProps} from '../types';
 
@@ -118,6 +119,7 @@ export async function runWorkflowJob(id: string, dependencies: WorkflowDependenc
     const videoId = 'vid_' + randomUUID();
     const props = {title: version.plan.title, scenes: renderScenes(media.voice, media.track)};
     await render(id, videoId, props, controller.signal, attempt);
+    await uploadVideoToR2(videoId);
     await transaction(store => {
       const current = find(store, project.id), active = store.jobs?.find(j => j.id === id);
       if (!active || active.status !== 'running' || active.attempt !== attempt || current.activeJobId !== id) return {result: null};
@@ -131,13 +133,16 @@ export async function runWorkflowJob(id: string, dependencies: WorkflowDependenc
         revision: current.revision + 1, updatedAt: now});
       return {result: null, changed: true};
     });
-  } catch {
+  } catch (error) {
     await transaction(store => {
       const current = store.projects.find(p => p.id === project.id), active = store.jobs?.find(j => j.id === id);
       if (!active || active.status !== 'running' || active.attempt !== attempt) return {result: null};
       const now = new Date().toISOString();
+      const providerError = error instanceof NarrationProviderError ? error : null;
+      const storageError = error instanceof R2MediaError ? error : null;
       Object.assign(active, {status: 'failed', phase: 'Processing failed', updatedAt: now,
-        error: {code: 'WORK_FAILED', message: 'Processing failed. Check the provider configuration or retry.', retryable: true}});
+        error: {code: providerError?.code ?? (storageError ? 'R2_STORAGE_FAILED' : 'WORK_FAILED'),
+          message: providerError?.message ?? storageError?.message ?? 'Processing failed. Check the provider configuration or retry.', retryable: true}});
       if (current?.activeJobId === id) Object.assign(current, {activeJobId: null, status: job.kind === 'render' ? 'failed' : 'reviewing', revision: current.revision + 1, updatedAt: now});
       return {result: null, changed: true};
     });

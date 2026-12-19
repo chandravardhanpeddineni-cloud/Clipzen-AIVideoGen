@@ -5,11 +5,16 @@ import {parseBuffer} from 'music-metadata';
 import type {Project} from '../projects/types';
 import type {Plan, TimedScene} from '../types';
 import type {CaptionEntry, CaptionTrack, Voiceover} from '../workflow/types';
+import {appVoiceId} from './voice-config';
 
 export const dataRoot = () => resolve(process.env.CLIPZEN_DATA_DIR || '.data');
 export const audioRoot = () => join(dataRoot(), 'media', 'audio');
 export const videoPath = (id: string) => join(dataRoot(), 'media', 'videos', id + '.mp4');
 type Alignment = {character_start_times_seconds: number[]; character_end_times_seconds: number[]};
+
+export class NarrationProviderError extends Error {
+  constructor(public code: string, message: string) {super(message);}
+}
 
 export function captionEntries(text: string, duration: number, offset: number, alignment?: Alignment): CaptionEntry[] {
   const words = [...text.matchAll(/\S+/g)];
@@ -27,8 +32,8 @@ export function captionEntries(text: string, duration: number, offset: number, a
 }
 export async function generateNarration(project: Project, versionId: string, plan: Plan): Promise<{voice: Voiceover; track: CaptionTrack}> {
   const key = process.env.ELEVENLABS_API_KEY;
-  const voiceId = project.voiceKey === 'indian-male' ? process.env.ELEVENLABS_VIRAJ_VOICE_ID : process.env.ELEVENLABS_MONICA_VOICE_ID;
-  if (!key || !voiceId) throw new Error('Narration provider is not configured.');
+  const voiceId = appVoiceId(project.voiceKey);
+  if (!key) throw new Error('Narration provider is not configured.');
   const id = 'vox_' + randomUUID(), trackId = 'cap_' + randomUUID();
   await mkdir(join(audioRoot(), id), {recursive: true});
   const scenes: TimedScene[] = [], entries: CaptionEntry[] = [];
@@ -38,7 +43,20 @@ export async function generateNarration(project: Project, versionId: string, pla
       method: 'POST', signal: AbortSignal.timeout(90000), headers: {'Content-Type': 'application/json', 'xi-api-key': key},
       body: JSON.stringify({text: scene.narration, model_id: 'eleven_multilingual_v2'}),
     });
-    if (!response.ok) throw new Error('Narration provider unavailable.');
+    if (!response.ok) {
+      let providerStatus = '';
+      try {
+        const data = await response.json() as {detail?: {status?: string; message?: string}};
+        providerStatus = (data.detail?.status ?? '') + ' ' + (data.detail?.message ?? '');
+      } catch {}
+      if (response.status === 402 && /free users cannot use library voices via the api/i.test(providerStatus))
+        throw new NarrationProviderError('ELEVENLABS_VOICE_TIER_REQUIRED', 'Your current ElevenLabs plan cannot use this library voice through the API. Upgrade the plan or choose a premade voice for API generation.');
+      if (response.status === 402) throw new NarrationProviderError('ELEVENLABS_PAYMENT_REQUIRED', 'ElevenLabs declined this request with HTTP 402. Check the plan or payment requirements for this voice.');
+      if (response.status === 401) throw new NarrationProviderError('ELEVENLABS_UNAUTHORIZED', 'ElevenLabs rejected the API key. Check its access and try again.');
+      if (response.status === 403) throw new NarrationProviderError('ELEVENLABS_FORBIDDEN', 'The ElevenLabs API key cannot use this voice. Check its voice permissions.');
+      if (response.status === 429) throw new NarrationProviderError('ELEVENLABS_RATE_LIMITED', 'ElevenLabs is rate limiting narration. Wait a little, then retry.');
+      throw new NarrationProviderError('ELEVENLABS_UNAVAILABLE', `ElevenLabs narration failed (HTTP ${response.status}). Try again later.`);
+    }
     const data = await response.json() as {audio_base64: string; alignment?: Alignment};
     if (!data.audio_base64) throw new Error('Narration audio is missing.');
     const buffer = Buffer.from(data.audio_base64, 'base64');

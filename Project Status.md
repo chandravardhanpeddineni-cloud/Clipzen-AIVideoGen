@@ -15,11 +15,11 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 | F01 | Application scaffold and dashboard shell | Complete | Responsive Next.js Cinema shell, navigation and animated hero. |
 | F02 | Project drafts and library | Complete locally | Create, edit, rename, delete, paginate and persist drafts with file or MongoDB storage. |
 | F03 | Video creation form | Complete locally | Topic validation, optional notes/link, voice selection, on-demand samples, autosave and planning handoff. |
-| F04 | Planning jobs and storyboard | Complete locally | Job status, stored versions, scene diagrams, narration text and full-script view. Live Gemini output unverified. |
+| F04 | Planning jobs and storyboard | Complete locally | Job status, stored versions, scene diagrams, narration text and full-script view. The affected topic replayed successfully against live Gemini; broader provider reliability remains unverified. |
 | F05 | Revisions and approval | Complete locally | Revision requests, latest three versions, restore, approval and render handoff. Live revision output unverified. |
-| F06 | Narration and captions | Complete locally | ElevenLabs timestamp integration, scene audio playback and synchronized caption preview. Live narration unverified. |
-| F07 | Rendering | Complete locally | Remotion render worker, progress, cancellation, retry, and attempt-isolated render inputs and bundles. Offline three-frame render passed. Full-length live render unverified. |
-| F08 | Playback and export | Complete locally | Video playback with byte ranges, MP4 download and SRT/VTT exports. |
+| F06 | Narration and captions | Complete locally | Dashboard and CLI narration plus voice previews use the API-compatible premade Liam voice by default, with actionable provider errors. |
+| F07 | Rendering | Complete locally | Remotion render worker, progress, cancellation, retry, attempt-isolated render inputs and bundles, and optional upload of finished MP4 files to R2. |
+| F08 | Playback and export | Complete locally | Video playback with standard byte ranges, including suffix ranges, from local storage or R2; MP4 download and SRT/VTT exports. |
 | F09 | Caption editing | Complete locally | Revisioned text/timing edits and explicit rendering of saved captions. |
 | F10 | Account and member access | Complete locally | Better Auth sign-in, approved-email registration, persistent sessions, member-owned projects/preferences, and owner-scoped project APIs/pages. Production multi-instance deployment and an invitation UI remain outstanding. |
 | F11 | Instagram connection | Partial | Settings show and enable/disable a locally configured account. Interactive per-member connection flow remains outstanding. |
@@ -27,6 +27,7 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 | F13 | Release readiness | Partial | Local automated tests and production build pass. Shared deployment, durable infrastructure and live end-to-end verification remain outstanding. |
 | F14 | Visual scene editor | Complete locally | Edit scene subjects, labels, positions, sizes and animation cues. Save as a new reviewable storyboard version with revision checks. |
 | F15 | Offline end-to-end generation check | Complete locally | Exercises planning, visual-version editing, narration handoff, Remotion rendering, MP4 streams and caption export with deterministic provider fixtures. Live provider verification remains outstanding. |
+| F16 | Cloudflare R2 video storage | Complete locally | Rendered dashboard videos upload to R2 when configured, playback uses authenticated byte-range streaming, and Instagram gets a signed URL. Local storage remains the fallback. |
 
 ## Implementation evidence
 
@@ -34,6 +35,7 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 - `src/planning/` and `src/workflow/` implement planning, revision, narration, render and publication jobs. `src/media/` creates timing data and caption exports.
 - `src/ui/VisualSceneEditor.tsx` and the visual action in `app/api/projects/[id]/[action]/route.ts` edit a diagram and create a new version through the project store.
 - `npm run test:e2e` runs the offline planning-to-MP4 workflow check in `scripts/e2e-workflow.ts`.
+- `src/media/r2.ts` uploads rendered MP4s to Cloudflare R2, serves authenticated byte-range responses, generates signed URLs for Instagram and lazily uploads older local-only videos when they are published.
 - `src/ui/` and `app/projects/` provide the Cinema creation, review, render, playback, caption and publishing screens. `app/settings/` provides workspace preferences and publishing activity.
 - `scripts/render-project.ts` renders a pinned version and caption revision with Remotion. The original command-line prototype remains available.
 - `src/projects/mongo-store.ts` adds an opt-in MongoDB transaction adapter. An isolated local replica-set smoke test passed create/read/update/list/delete. Atlas itself remains unverified.
@@ -46,7 +48,7 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 
 ## Operating boundaries
 
-- Data defaults to `.data/projects.json` and `.data/media/`. Set `CLIPZEN_DATA_DIR` to change the location. Set `CLIPZEN_STORE=mongodb` and `MONGODB_URI` to use MongoDB, with optional `MONGODB_DATABASE`. The adapter uses a replica-set transaction and a shared workspace revision document. Media files and the job runner remain local.
+- Data defaults to `.data/projects.json` and `.data/media/`. Set `CLIPZEN_DATA_DIR` to change the location. Set `CLIPZEN_STORE=mongodb` and `MONGODB_URI` to use MongoDB, with optional `MONGODB_DATABASE`. The adapter uses a replica-set transaction and a shared workspace revision document. Rendered MP4s can use R2; narration audio and active worker files remain local.
 - Live Gemini, ElevenLabs and Instagram calls have not been verified. Provider configuration and availability can affect generation.
 - Instagram uses a manually configured account and requires a publicly reachable video URL. The scheduler runs while the local server is running. Scheduled jobs are stored and can be picked up after restart.
 - Set `CLIPZEN_DISABLE_SCHEDULER=1` to disable the background scheduler during verification. Explicitly submitted immediate publications still run.
@@ -150,3 +152,95 @@ Record each feature's acceptance criteria, affected files, verification results 
 **Verification** — `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this fix.
 
 **Limitations** — Publishing remains owner-only while the Instagram connection is shared; per-member Instagram connections are still outstanding.
+
+## Narration provider diagnosis — 2026-12-19
+
+**Acceptance criteria** — Explain provider failures with an actionable message, distinguish voice-plan restrictions from exhausted credits, and provide a working voice for the current API plan.
+
+**Implemented** — Checked the configured ElevenLabs narration endpoint and read its detailed response: the free plan cannot use library voices through the API. The previously selected library voices are categorized as Professional. The project now displays this plan restriction instead of incorrectly blaming credits, with distinct messages for invalid keys, denied voice access, rate limiting and other provider HTTP errors. A short narration request using premade Liam returned HTTP 200. The dashboard resolves narration and voice previews through `src/media/voice-config.ts`, which defaults to Liam's API-compatible voice ID (`TX3LPaxmHKxFdv7VOQHJ`) in source configuration, with an optional `ELEVENLABS_LIAM_VOICE_ID` override. The CLI now uses the same premade voice by default.
+
+**Files** — `src/media/narration.ts`, `src/media/voice-config.ts`, `src/workflow/runner.ts`, `app/api/voices/preview/route.ts`, `src/ui/VoicePicker.tsx`, `src/ui/WorkspaceSettings.tsx`, `.env.example`, `README.md`, `Project Status.md`, local `.env.local`.
+
+**Verification** — ElevenLabs lookup returned HTTP 200 for the selected library voices. A library-voice narration request returned HTTP 402 with the provider message “Free users cannot use library voices via the API.” A short request using the premade Liam voice returned HTTP 200 and audio. The account subscription endpoint returned HTTP 401 because this API key lacks `user_read`; this does not indicate an exhausted character balance. Automated tests were not run for this diagnosis.
+
+**Limitations** — The previously selected library voices require a plan that permits Professional voices through the API. Liam is the current app and CLI voice.
+
+## Dashboard Liam voice configuration — 2026-12-19
+
+**Acceptance criteria** — The voice labeled Liam must resolve to Liam for dashboard narration and audio preview in every environment without relying on local legacy voice variables.
+
+**Implemented** — Added a shared app voice resolver with Liam's ID as a source-controlled default and optional `ELEVENLABS_LIAM_VOICE_ID` override. Dashboard narration, voice previews and the command-line prototype all use this resolver/default. Removed the unused legacy voice variables from the environment template.
+
+**Files** — `src/media/voice-config.ts`, `src/media/narration.ts`, `app/api/voices/preview/route.ts`, `.env.example`, `README.md`, `Project Status.md`.
+
+**Verification** — `npm run typecheck` and `git diff --check` passed. Call-site review confirms app and CLI code no longer read legacy voice variables. The default Liam voice ID was previously verified by a successful ElevenLabs narration request.
+
+**Limitations** — An override can select a voice restricted by the deployment's ElevenLabs plan; keep the default Liam ID for free-plan API use.
+
+## Cloudflare R2 video storage — 2026-12-19
+
+**Acceptance criteria** — Upload each completed dashboard MP4 to the configured R2 bucket; serve authenticated video playback with byte-range support from R2 while retaining local fallback; provide Instagram with a public or short-lived signed object URL; accept standard R2 credentials without requiring a public bucket URL.
+
+**Implemented** — Added a Cloudflare R2 S3-compatible adapter. Complete `CLOUDFLARE_R2_*` credentials enable the adapter automatically; endpoint derives from the account ID and region defaults to `auto`. Successful render output uploads under `videos/<videoId>.mp4`. Playback checks R2 and streams requested byte ranges, falling back to the existing local MP4 when an object is absent. Instagram uses an optional public base URL or creates a one-hour signed URL. Older local videos are uploaded on demand before signing. Added environment template and setup notes.
+
+**Files** — `src/media/r2.ts`, `src/workflow/runner.ts`, `src/workflow/instagram.ts`, `src/workflow/publishing-store.ts`, `app/api/videos/[id]/media/route.ts`, `.env.example`, `README.md`, `package.json`, `package-lock.json`, `Project Status.md`.
+
+**Verification** — R2 token successfully wrote and deleted temporary objects. The app adapter uploaded a file stream, served a requested byte range, and returned a signed URL that fetched the object over HTTPS. Temporary object cleanup passed. `npm run typecheck`, `npm test` (11 passed), `npm run test:e2e`, `git diff --check`, and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed.
+
+**Limitations** — R2 stores rendered MP4s. Narration audio and worker inputs remain local, so the full application still needs shared persistent storage and durable workers before multi-instance deployment. Full-length live provider generation and an Instagram publish against a real account remain unverified.
+
+## Gemini planning recovery — 2026-12-19
+
+**Acceptance criteria** — Retry temporary Gemini outages, quota throttles and malformed storyboard replies; show a specific actionable failure instead of hiding the provider reason behind a generic message.
+
+**Implemented** — Planning now makes up to three attempts for retryable Gemini failures and invalid responses. Failed jobs preserve safe provider-specific messages for invalid keys, denied access, unavailable model, rate limiting, service errors and connection failures. Other planning errors use a concise storyboard-format message where appropriate.
+
+**Files** — `src/planning/gemini.ts`, `src/projects/store.ts`, `Project Status.md`.
+
+**Verification** — A short live request with the configured model returned HTTP 200. Replaying the latest failed draft’s exact topic, notes and source context through the application planner returned a six-scene storyboard. `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this diagnosis.
+
+**Limitations** — The original job stored only a generic failure, so its exact provider response cannot be recovered. The replay now succeeds, which is consistent with a transient failure, but does not prove the historical cause.
+
+## Suffix byte ranges — 2026-12-19
+
+**Acceptance criteria** — Accept valid suffix ranges such as `bytes=-500` for both local-file and R2-backed video playback. Continue returning 416 for invalid or unsatisfiable ranges.
+
+**Implemented** — Added a shared byte-range parser that normalizes suffix ranges to the last requested bytes. Both local file streaming and R2 requests use the parsed start/end range; R2 receives an explicit normalized range.
+
+**Files** — `src/media/response.ts`, `src/media/r2.ts`, `Project Status.md`.
+
+**Verification** — `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this fix.
+
+**Limitations** — Multiple ranges in a single request remain unsupported and return 416.
+
+## Partial R2 settings — 2026-12-19
+
+**Acceptance criteria** — Incomplete R2 environment settings must not crash settings-page rendering; incomplete storage operations should still report the missing configuration.
+
+**Implemented** — `isR2Configured()` now reports `false` for incomplete R2 credentials, allowing `connectionConfig()` to return an unavailable connection instead of throwing during `/settings`. Storage operations retain the explicit incomplete-settings error.
+
+**Files** — `src/media/r2.ts`, `Project Status.md`.
+
+**Verification** — `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this fix.
+
+**Limitations** — R2 upload/playback requires the full account ID, access key, secret and bucket settings.
+
+## Preserve invalid Gemini JSON errors — 2026-12-19
+
+**Acceptance criteria** — If Gemini returns malformed JSON after retries, the stored job keeps the specific JSON error instead of replacing it with a generic planner error.
+
+**Implemented** — Planning job error classification now recognizes both repeated invalid storyboard responses and `Gemini returned invalid JSON for the storyboard.`
+
+**Files** — `src/projects/store.ts`, `Project Status.md`.
+
+**Verification** — `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this fix.
+
+**Limitations** — The original failed job’s generic stored error cannot be reconstructed; new jobs retain this specific message.
+
+## Video generation crash check — 2026-12-19
+
+**Acceptance criteria** — Verify the local project creation-to-video path and confirm the configured Liam voice can return narration audio and timestamps.
+
+**Verification** — `npm test` passed all 11 tests. `npm run test:e2e` passed planning, visual editing, fixture narration, captions, Remotion rendering and MP4 export. A short live ElevenLabs request with the configured Liam voice returned HTTP 200 with audio and alignment. `npm run typecheck` and `git diff --check` passed.
+
+**Limitations** — The end-to-end check uses offline fixtures for Gemini and narration; it does not run a full live topic-to-video generation or test the live Gemini account in this pass.

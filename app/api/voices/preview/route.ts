@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {body, failure} from '../../../../src/projects/http';
 import {withMemberRoute} from '../../../../src/auth/server';
+import {appVoiceId} from '../../../../src/media/voice-config';
 
 export const runtime = 'nodejs';
 const samples = new Map<string, ArrayBuffer>();
@@ -12,8 +13,8 @@ export async function POST(request: Request) {
       return NextResponse.json({message: 'Choose a valid voice.'}, {status: 400});
     }
     const key = process.env.ELEVENLABS_API_KEY;
-    const voice = voiceKey === 'indian-male' ? process.env.ELEVENLABS_VIRAJ_VOICE_ID : process.env.ELEVENLABS_MONICA_VOICE_ID;
-    if (!key || !voice) return NextResponse.json({message: 'Voice preview is not configured.'}, {status: 503});
+    const voice = appVoiceId(voiceKey);
+    if (!key) return NextResponse.json({message: 'Voice preview is not configured.'}, {status: 503});
     const cacheKey = voiceKey + ':' + voice;
     let audio = samples.get(cacheKey);
     if (!audio) {

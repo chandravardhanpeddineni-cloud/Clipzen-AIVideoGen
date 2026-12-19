@@ -8,17 +8,15 @@ Install Node.js 22 or newer, then run `npm install` and `npm run demo`. The offl
 
 ## Generate a topic
 
-Copy `.env.example` to `.env.local` and fill in the Gemini and ElevenLabs keys and the voice IDs for Viraj and Monica. The voice IDs must be copied from the corresponding voices in your ElevenLabs account. Names alone do not identify a voice reliably.
+Copy `.env.example` to `.env.local` and fill in the Gemini and ElevenLabs API keys. The premade Liam voice is configured by default.
 
 ```sh
 npm run video -- --topic "How solar panels work" --voice test --stream
-npm run video -- --topic "How solar panels work" --voice viraj
-npm run video -- --topic "How solar panels work" --voice monica --full
 ```
 
 The default output is 540 × 960 for faster previews. `--full` renders at 1080 × 1920. Each run replaces the MP4 and `output/scene-plan.json`. Narration files are stored in `public/generated/`.
 
-The default `test` voice is ElevenLabs' premade Liam (`TX3LPaxmHKxFdv7VOQHJ`). ElevenLabs lists this default voice as expiring on December 31, 2026. Set `ELEVENLABS_TEST_VOICE_ID` to choose another available voice. Viraj and Monica remain selectable with `--voice`.
+The `test` voice is ElevenLabs' premade Liam (`TX3LPaxmHKxFdv7VOQHJ`). Set `ELEVENLABS_TEST_VOICE_ID` to choose another available voice. The dashboard and command-line prototype both default to Liam.
 
 Use `--plan output/generated-plan.json` to reuse an existing script without requesting a new one from Gemini.
 
@@ -44,6 +42,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). The root redirects to sign-in. The first account created becomes the workspace owner. Later member sign-ups are limited to emails in `CLIPZEN_APPROVED_EMAILS`.
 
+The dashboard uses the API-compatible premade Liam voice by default (`TX3LPaxmHKxFdv7VOQHJ`) for narration and previews. Set `ELEVENLABS_LIAM_VOICE_ID` only if deploying with another API-compatible voice.
+
+Dashboard MP4 renders upload to Cloudflare R2 when all required `CLOUDFLARE_R2_*` settings are present. The endpoint is derived from the account ID and the region defaults to `auto`. Playback streams from R2 through the authenticated app endpoint and supports byte ranges. Instagram uses a one-hour signed R2 URL; set `CLOUDFLARE_R2_PUBLIC_BASE_URL` only if you have explicitly enabled a public bucket/custom domain. Existing local-only videos are uploaded on demand when publishing.
+
 ```sh
 npm run typecheck
 npm run build
@@ -64,11 +66,11 @@ Auth uses Better Auth email/password sessions. Local auth tables live in `.data/
 
 The first account is granted the administrator role, and existing unowned projects are assigned to that account on first sign-in. To allow additional accounts, set `CLIPZEN_APPROVED_EMAILS` to a comma-separated list of approved email addresses before sign-up. Each account can access only its own projects. The current Instagram credentials remain shared environment configuration and only the administrator can manage or publish through that connection.
 
-For deployments, set a stable `BETTER_AUTH_SECRET` (at least 32 characters), `BETTER_AUTH_URL`, and `CLIPZEN_APPROVED_EMAILS`. Keep `.data/` persistent and private. Set `CLIPZEN_STORE=mongodb` with `MONGODB_URI` to use MongoDB-backed auth and project storage; the database must support transactions. Media and worker files still need shared durable infrastructure for multiple application instances.
+For deployments, set a stable `BETTER_AUTH_SECRET` (at least 32 characters), `BETTER_AUTH_URL`, and `CLIPZEN_APPROVED_EMAILS`. Keep `.data/` persistent and private. Set `CLIPZEN_STORE=mongodb` with `MONGODB_URI` to use MongoDB-backed auth and project storage; the database must support transactions. R2 stores rendered MP4 files; narration audio and active worker files still use local storage.
 
 ## Video creation
 
-The creation form saves drafts locally and can request a storyboard from Gemini. Voice previews use the configured ElevenLabs voice IDs when explicitly played. Configure the provider variables in `.env.local` for live generation. Source links are passed as text context and are not fetched.
+The creation form saves drafts locally and can request a storyboard from Gemini. Voice previews use the configured Liam voice when explicitly played. Configure the provider variables in `.env.local` for live generation. Source links are passed as text context and are not fetched.
 
 Planning currently runs in the local Next.js process. The storyboard page is a read-only preview. See [Project Status](./Project%20Status.md) for verification and remaining work.
 
