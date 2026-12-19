@@ -5,13 +5,14 @@ import type {Project, ProjectCard, ProjectPage, VoiceKey} from './types';
 import type {PlanningJob, PlanningVersion, JobRef} from '../planning/types';
 import type {Plan} from '../types';
 import {parseIllustration} from '../visuals/spec';
+import {currentMemberId} from '../auth/member-context';
 import type {CaptionTrack, Voiceover, Video, WorkInput} from '../workflow/types';
 import type {PublishJob, Preferences} from '../workflow/publishing-types';
 import {mongoTransaction} from './mongo-store';
 
-type StoredProject = Project & {deletedAt: string | null; purgeAfter: string | null; requestKey: string; requestFingerprint: string};
+type StoredProject = Project & {ownerId?: string; deletedAt: string | null; purgeAfter: string | null; requestKey: string; requestFingerprint: string};
 export type StoredJob = PlanningJob & {requestKey: string; expectedRevision: number; input?: WorkInput};
-export type Store = {projects: StoredProject[]; jobs?: StoredJob[]; versions?: PlanningVersion[]; voiceovers?: Voiceover[]; tracks?: CaptionTrack[]; videos?: Video[]; publishJobs?: (PublishJob & {requestKey: string})[]; preferences?: Preferences};
+export type Store = {projects: StoredProject[]; jobs?: StoredJob[]; versions?: PlanningVersion[]; voiceovers?: Voiceover[]; tracks?: CaptionTrack[]; videos?: Video[]; publishJobs?: (PublishJob & {requestKey: string})[]; preferences?: Preferences | Record<string, Preferences>};
 type QueueGlobal = typeof globalThis & {__clipzenProjectQueue?: Promise<unknown>};
 
 export class ProjectError extends Error {
@@ -53,7 +54,7 @@ export function transaction<T>(operation: (store: Store) => {result: T; changed?
   return next;
 }
 function publicProject(stored: StoredProject): Project {
-  const {deletedAt: _deleted, purgeAfter: _purge, requestKey: _key, requestFingerprint: _fingerprint, ...project} = stored;
+  const {deletedAt: _deleted, purgeAfter: _purge, requestKey: _key, requestFingerprint: _fingerprint, ownerId: _owner, ...project} = stored;
   return project;
 }
 function card(project: Project): ProjectCard {
@@ -74,12 +75,32 @@ function source(value: unknown): string | null {
   return result;
 }
 export function find(store: Store, id: string) {
-  return store.projects.find(p => p.id === id && !p.deletedAt) ?? missing();
+  const ownerId = currentMemberId();
+  return store.projects.find(p => p.id === id && !p.deletedAt && (!ownerId || p.ownerId === ownerId)) ?? missing();
+}
+export function claimLegacyProjects(ownerId: string) {
+  return transaction(store => {
+    let changed = false;
+    for (const project of store.projects) {
+      if (!project.ownerId) {project.ownerId = ownerId; changed = true;}
+    }
+    const preferences = store.preferences;
+    if (preferences && 'voiceKey' in preferences) {
+      store.preferences = {[ownerId]: preferences as Preferences};
+      changed = true;
+    } else if (preferences && preferences.local && !preferences[ownerId]) {
+      store.preferences = {...preferences, [ownerId]: preferences.local};
+      delete (store.preferences as Record<string, Preferences>).local;
+      changed = true;
+    }
+    return {result: null, changed};
+  });
 }
 export function listProjects(cursor: string | null = null, limit = 20): Promise<ProjectPage> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) return Promise.reject(new ProjectError(400, 'INVALID_INPUT', 'Limit must be between 1 and 50.'));
   return transaction(store => {
-    const all = store.projects.filter(p => !p.deletedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id));
+    const ownerId = currentMemberId();
+    const all = store.projects.filter(p => !p.deletedAt && (!ownerId || p.ownerId === ownerId)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id));
     const index = cursor ? all.findIndex(p => p.id === cursor) : -1;
     if (cursor && index < 0) throw new ProjectError(400, 'INVALID_CURSOR', 'Refresh the library to continue.');
     const items = all.slice(index + 1, index + 1 + limit);
@@ -98,15 +119,16 @@ export async function createProject(input: Record<string, unknown>): Promise<Pro
   if (voiceKey !== 'indian-male' && voiceKey !== 'indian-female') return Promise.reject(new ProjectError(400, 'INVALID_INPUT', 'Choose a valid voice.'));
   const requestKey = text(input.requestKey, 'Request key', 128, 1);
   const fingerprint = JSON.stringify({topic, notes, sourceUrl, voiceKey});
+  const ownerId = currentMemberId() ?? 'local';
   return transaction(store => {
-    const existing = store.projects.find(p => p.requestKey === requestKey);
+    const existing = store.projects.find(p => p.ownerId === ownerId && p.requestKey === requestKey);
     if (existing) {
       if (existing.requestFingerprint !== fingerprint || existing.deletedAt) throw new ProjectError(409, 'REQUEST_CONFLICT', 'This request key was already used.');
       return {result: publicProject(existing)};
     }
     const now = new Date().toISOString();
     const project: StoredProject = {
-      id: 'prj_' + randomUUID(), title: topic, topic, notes, sourceUrl, voiceKey: voiceKey as VoiceKey,
+      id: 'prj_' + randomUUID(), ownerId, title: topic, topic, notes, sourceUrl, voiceKey: voiceKey as VoiceKey,
       status: 'draft', revision: 1, thumbnailUrl: null, durationMs: null,
       currentVersionId: null, approvedVersionId: null, latestReadyVideoId: null, activeJobId: null,
       createdAt: now, updatedAt: now, deletedAt: null, purgeAfter: null, requestKey, requestFingerprint: fingerprint,

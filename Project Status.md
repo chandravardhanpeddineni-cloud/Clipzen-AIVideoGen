@@ -6,7 +6,7 @@ This is the source of truth for implementation progress. Update it whenever code
 
 ## Current milestone
 
-The local creation-to-export workflow includes concept-focused, narration-timed animation, a six-scene quality preview across the water cycle, blood circulation and solar power, and a deterministic offline end-to-end workflow check. Account access and production deployment remain incomplete. Instagram publishing has a configured-account adapter and local scheduling, with live publishing unverified.
+The local creation-to-export workflow includes concept-focused, narration-timed animation, a six-scene quality preview across the water cycle, blood circulation and solar power, and a deterministic offline end-to-end workflow check. Member sign-in and project ownership are implemented for the local workspace. Production deployment, interactive member invitations, per-member Instagram OAuth and live publishing remain incomplete.
 
 ## Feature ledger
 
@@ -21,9 +21,9 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 | F07 | Rendering | Complete locally | Remotion render worker, progress, cancellation, retry, and attempt-isolated render inputs and bundles. Offline three-frame render passed. Full-length live render unverified. |
 | F08 | Playback and export | Complete locally | Video playback with byte ranges, MP4 download and SRT/VTT exports. |
 | F09 | Caption editing | Complete locally | Revisioned text/timing edits and explicit rendering of saved captions. |
-| F10 | Account and member access | Not implemented | Local workspace preferences exist. Member sign-in and per-member project ownership remain outstanding. |
+| F10 | Account and member access | Complete locally | Better Auth sign-in, approved-email registration, persistent sessions, member-owned projects/preferences, and owner-scoped project APIs/pages. Production multi-instance deployment and an invitation UI remain outstanding. |
 | F11 | Instagram connection | Partial | Settings show and enable/disable a locally configured account. Interactive per-member connection flow remains outstanding. |
-| F12 | Publishing and scheduling | Partial | Confirmation, scheduled/immediate job records, local scheduler, activity and cancellation, plus configured Instagram adapter. Live publication unverified. |
+| F12 | Publishing and scheduling | Partial | Confirmation, scheduled/immediate job records, local scheduler, activity and cancellation, plus configured Instagram adapter. Publish page and API are restricted to the workspace owner. Live publication unverified. |
 | F13 | Release readiness | Partial | Local automated tests and production build pass. Shared deployment, durable infrastructure and live end-to-end verification remain outstanding. |
 | F14 | Visual scene editor | Complete locally | Edit scene subjects, labels, positions, sizes and animation cues. Save as a new reviewable storyboard version with revision checks. |
 | F15 | Offline end-to-end generation check | Complete locally | Exercises planning, visual-version editing, narration handoff, Remotion rendering, MP4 streams and caption export with deterministic provider fixtures. Live provider verification remains outstanding. |
@@ -42,6 +42,7 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 - `npm run test:mongodb` passed against an isolated local MongoDB replica set.
 - `npm run test:api` passed an isolated production API and page smoke test with fixture media.
 - `CLIPZEN_DISABLE_SCHEDULER=1 npm run test:render` passed an offline three-frame 1080 × 1920 MP4 render through the workflow runner.
+- `npm run typecheck` and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed after adding account access and ownership. Automated tests were not run for this feature.
 
 ## Operating boundaries
 
@@ -49,7 +50,7 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 - Live Gemini, ElevenLabs and Instagram calls have not been verified. Provider configuration and availability can affect generation.
 - Instagram uses a manually configured account and requires a publicly reachable video URL. The scheduler runs while the local server is running. Scheduled jobs are stored and can be picked up after restart.
 - Set `CLIPZEN_DISABLE_SCHEDULER=1` to disable the background scheduler during verification. Explicitly submitted immediate publications still run.
-- Shared deployment requires member ownership, shared media storage and durable job infrastructure. The current MongoDB adapter loads workspace records into memory and is intended for a small internal workspace. The current local workspace is not ready for shared deployment.
+- The file-backed auth store is intended for one local application process. Connectivity and transaction support succeeded for the configured MongoDB endpoint; full sign-in/project workflow and multi-instance behavior remain unverified. Media files and job workers still use local storage/processes, so shared deployment requires shared media and durable job infrastructure.
 - A deletion records a 30-day purge date. Automatic cleanup of retained data remains pending.
 
 ## Design references
@@ -125,3 +126,27 @@ Record each feature's acceptance criteria, affected files, verification results 
 **Verification** — `npm run test:e2e` passed, including the assertion that the job-specific bundle directory is removed. `npm test` passed all 11 tests. `npm run typecheck`, `git diff --check`, and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed.
 
 **Limitations** — Gemini output and narration are deterministic fixtures. This verifies local orchestration, caption export and Remotion encoding, but does not test live Gemini or ElevenLabs service availability or voice quality.
+
+## Member accounts and project ownership — 2026-12-19
+
+**Acceptance criteria** — Users can sign in and sign out; only the first workspace owner or explicitly approved email addresses can create accounts; every dashboard page and project API requires an approved session; project and preference reads/writes are scoped to the signed-in member; existing local projects transfer to the initial owner; only the owner can manage the shared Instagram connection.
+
+**Implemented** — Added Better Auth email/password sessions using a persistent SQLite database for local development and the existing MongoDB connection when `CLIPZEN_STORE=mongodb`. A one-time bootstrap claim grants the first account the administrator role. Subsequent accounts require an email in `CLIPZEN_APPROVED_EMAILS`. Project records carry `ownerId`; project pages, APIs, jobs, media, captions and publishing records run under the authenticated member context and return not-found for other members' projects. Member voice preferences are stored per account. The initial administrator claims existing unowned projects. Shared Instagram connection and publishing routes are administrator-only. Added sign-in/create-account UI, sign-out control, environment examples and Node 22 project configuration. The original CLI video prototype remains available.
+
+**Files** — `src/auth/`, `app/api/auth/[...all]/route.ts`, `app/sign-in/page.tsx`, `src/ui/SignInForm.tsx`, `src/ui/MemberControls.tsx`, `src/ui/WorkspaceShell.tsx`, `src/projects/store.ts`, `src/projects/mongo-store.ts`, `src/workflow/publishing-store.ts`, authenticated `app/api/` routes, protected dashboard/project/settings pages, `package.json`, `package-lock.json`, `.nvmrc`, `.env.example`, `README.md`, `app/globals.css`, and `Project Status.md`.
+
+**Verification** — `npm run typecheck` passed. `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed. `git diff --check` passed. A read-only MongoDB ping and transaction check against the configured endpoint succeeded; the connection string was not displayed and no records were written by the check. Automated tests were not run for this feature.
+
+**Limitations** — Account approval is configured through `CLIPZEN_APPROVED_EMAILS`; there is no in-product invite or member-management screen. The first account to claim an empty installation becomes administrator. Set a stable `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and approved-email list for deployment. The MongoDB connection and transaction support are verified, but sign-in/project workflows on that backend, shared media storage and durable workers have not been verified. Instagram remains one shared configured account rather than per-member OAuth.
+
+## Publish page role gate — 2026-12-19
+
+**Acceptance criteria** — Non-admin members do not see publish controls that their session cannot use. Admins retain the existing publish form.
+
+**Implemented** — The publish page reads the authenticated member role. Non-admin members see a short explanation that publishing uses the workspace's shared Instagram connection and a link back to the video. Only admins receive the publish form.
+
+**Files** — `app/projects/[id]/publish/page.tsx`, `Project Status.md`.
+
+**Verification** — `npm run typecheck` and `git diff --check` passed. Automated tests were not run for this fix.
+
+**Limitations** — Publishing remains owner-only while the Instagram connection is shared; per-member Instagram connections are still outstanding.

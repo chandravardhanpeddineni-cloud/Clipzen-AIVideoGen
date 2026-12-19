@@ -37,12 +37,16 @@ export async function mongoTransaction<T>(operation: (store: Store) => {result: 
         const docs = await db.collection<RecordDocument>('clipzen_' + name).find({}, {session}).toArray();
         store[name] = docs.map(doc => doc.value);
       }
-      const prefs = await db.collection<RecordDocument>('clipzen_preferences').findOne({_id: 'local-workspace'}, {session});
-      if (prefs) store.preferences = prefs.value;
+      const preferenceDocs = await db.collection<RecordDocument>('clipzen_preferences').find({}, {session}).toArray();
+      store.preferences = Object.fromEntries(preferenceDocs.map(doc => [
+        doc._id === 'local-workspace' ? 'local' : doc._id, doc.value,
+      ]));
       const typed = store as unknown as Store;
       // Copy before the operation mutates the in-memory records.
       const before = new Map(collections.map(name => [name, new Map(records(typed, name).map(doc => [doc._id, JSON.stringify(doc.value)]))]));
       const previousPreferences = JSON.stringify(typed.preferences ?? null);
+      const oldPreferences = (typed.preferences && !('voiceKey' in typed.preferences)
+        ? typed.preferences : typed.preferences ? {local: typed.preferences} : {}) as Record<string, unknown>;
       const {result, changed} = operation(typed);
       if (changed) {
         for (const name of collections) {
@@ -56,8 +60,17 @@ export async function mongoTransaction<T>(operation: (store: Store) => {result: 
           if (operations.length) await collection.bulkWrite(operations, {session});
         }
         if (typed.preferences && previousPreferences !== JSON.stringify(typed.preferences)) {
-          await db.collection<RecordDocument>('clipzen_preferences').replaceOne({_id: 'local-workspace'},
-            {value: typed.preferences}, {upsert: true, session});
+          const preferences = typed.preferences as Record<string, unknown>;
+          const collection = db.collection<RecordDocument>('clipzen_preferences');
+          for (const [ownerId, value] of Object.entries(preferences)) {
+            const id = ownerId === 'local' ? 'local-workspace' : ownerId;
+            await collection.replaceOne({_id: id}, {value: value as Document}, {upsert: true, session});
+          }
+          for (const ownerId of Object.keys(oldPreferences)) {
+            if (ownerId in preferences) continue;
+            const id = ownerId === 'local' ? 'local-workspace' : ownerId;
+            await collection.deleteOne({_id: id}, {session});
+          }
         }
       }
       return result;

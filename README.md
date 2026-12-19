@@ -4,7 +4,7 @@ This local prototype turns a topic into a vertical explainer video. Gemini creat
 
 ## Run the sample
 
-Install Node.js 18 or newer, then run `npm install` and `npm run demo`. The offline sample uses the macOS `say` voice Samantha and produces `output/clipzen-first-video.mp4`. Remotion may download its browser on first render. The sample does not use Gemini or ElevenLabs.
+Install Node.js 22 or newer, then run `npm install` and `npm run demo`. The offline sample uses the macOS `say` voice Samantha and produces `output/clipzen-first-video.mp4`. Remotion may download its browser on first render. The sample does not use Gemini or ElevenLabs.
 
 ## Generate a topic
 
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The root redirects to the dashboard. Create video saves a local draft, and the library supports editing, renaming and deletion. Settings remains a placeholder.
+Open [http://localhost:3000](http://localhost:3000). The root redirects to sign-in. The first account created becomes the workspace owner. Later member sign-ups are limited to emails in `CLIPZEN_APPROVED_EMAILS`.
 
 ```sh
 npm run typecheck
@@ -58,9 +58,13 @@ Work on `dev` and merge into `main` when the project is finalized. This checkout
 
 If a push fails, the commit remains local. Resolve the reported error and run `git push` again.
 
-## Local draft storage
+## Member accounts and local storage
 
-Drafts are stored in `.data/projects.json` by default. Set `CLIPZEN_DATA_DIR` to change the directory. This single-process development adapter is intended for local use. The planned MongoDB and member integration remain pending. Run `npm test` for the draft store tests.
+Auth uses Better Auth email/password sessions. Local auth tables live in `.data/auth.sqlite`; a private `.data/auth.secret` is generated once so sessions survive restarts. Projects, media and member-specific preferences are stored under `.data/` by default. Set `CLIPZEN_DATA_DIR` to change the directory. The file store is intended for a single application process.
+
+The first account is granted the administrator role, and existing unowned projects are assigned to that account on first sign-in. To allow additional accounts, set `CLIPZEN_APPROVED_EMAILS` to a comma-separated list of approved email addresses before sign-up. Each account can access only its own projects. The current Instagram credentials remain shared environment configuration and only the administrator can manage or publish through that connection.
+
+For deployments, set a stable `BETTER_AUTH_SECRET` (at least 32 characters), `BETTER_AUTH_URL`, and `CLIPZEN_APPROVED_EMAILS`. Keep `.data/` persistent and private. Set `CLIPZEN_STORE=mongodb` with `MONGODB_URI` to use MongoDB-backed auth and project storage; the database must support transactions. Media and worker files still need shared durable infrastructure for multiple application instances.
 
 ## Video creation
 
@@ -86,7 +90,7 @@ The API smoke test requires a production build. The render smoke test creates a 
 
 The optional local Instagram adapter reads `INSTAGRAM_ACCOUNT_ID`, `INSTAGRAM_ACCOUNT_NAME`, `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_GRAPH_VERSION` and `CLIPZEN_PUBLIC_BASE_URL` from the environment. The public base URL must serve the application over HTTPS and be reachable by Instagram. Publishing is available only after explicit confirmation in the publish form. The scheduler runs while the local application is running.
 
-This is a single-workspace development implementation. Member accounts, interactive Instagram connection, production database/media storage and durable workers remain outstanding. See [Project Status](./Project%20Status.md) for the current evidence and limitations.
+Instagram currently uses a shared configured account; member-specific interactive OAuth remains outstanding. See [Project Status](./Project%20Status.md) for implementation evidence and remaining work.
 
 ## Optional MongoDB storage
 

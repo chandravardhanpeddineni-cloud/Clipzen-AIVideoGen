@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {find, transaction, ProjectError} from '../projects/store';
+import {currentMemberId} from '../auth/member-context';
 import type {PublishJob, Preferences} from './publishing-types';
 
 const defaults: Preferences = {voiceKey: 'indian-female', instagramEnabled: true};
@@ -7,20 +8,30 @@ function publicJob(job: PublishJob & {requestKey: string}) {
   const {requestKey: _key, ...view} = job; return view;
 }
 export function preferences() {
-  return transaction(store => ({result: store.preferences ?? defaults}));
+  return transaction(store => {
+    const ownerId = currentMemberId() ?? 'local';
+    const value = store.preferences;
+    const result = !value ? defaults : 'voiceKey' in value ? value as Preferences : value[ownerId] ?? defaults;
+    return {result};
+  });
 }
 export function updatePreferences(input: Record<string, unknown>) {
   return transaction(store => {
-    const current = store.preferences ?? defaults;
+    const ownerId = currentMemberId() ?? 'local';
+    const saved = store.preferences;
+    const all: Record<string, Preferences> = !saved ? {} : 'voiceKey' in saved ? {local: saved as Preferences} : saved as Record<string, Preferences>;
+    const current = all[ownerId] ?? defaults;
     const voiceKey = input.voiceKey ?? current.voiceKey;
     const instagramEnabled = input.instagramEnabled ?? current.instagramEnabled;
     if ((voiceKey !== 'indian-male' && voiceKey !== 'indian-female') || typeof instagramEnabled !== 'boolean')
       throw new ProjectError(400, 'INVALID_INPUT', 'Invalid workspace preference.');
-    store.preferences = {voiceKey, instagramEnabled};
+    const updated: Preferences = {voiceKey: voiceKey as Preferences['voiceKey'], instagramEnabled: instagramEnabled as boolean};
+    store.preferences = {...all, [ownerId]: updated};
     if (!instagramEnabled) for (const job of store.publishJobs ?? []) {
-      if (job.status === 'scheduled' || job.status === 'queued') Object.assign(job, {status: 'cancelled', updatedAt: new Date().toISOString()});
+      const project = store.projects.find(p => p.id === job.projectId && p.ownerId === ownerId);
+      if (project && (job.status === 'scheduled' || job.status === 'queued')) Object.assign(job, {status: 'cancelled', updatedAt: new Date().toISOString()});
     }
-    return {result: store.preferences, changed: true};
+    return {result: updated, changed: true};
   });
 }
 export function connectionConfig() {
@@ -35,7 +46,14 @@ export async function connectionView() {
   return config && prefs.instagramEnabled ? {id: config.accountId, username: config.username, state: 'configured' as const} : null;
 }
 export function listPublishJobs() {
-  return transaction(store => ({result: (store.publishJobs ?? []).map(publicJob).reverse()}));
+  return transaction(store => {
+    const ownerId = currentMemberId();
+    const items = (store.publishJobs ?? []).filter(job => {
+      const project = store.projects.find(p => p.id === job.projectId);
+      return project && (!ownerId || project.ownerId === ownerId);
+    });
+    return {result: items.map(publicJob).reverse()};
+  });
 }
 export async function createPublishJob(input: Record<string, unknown>) {
   const config = connectionConfig();
@@ -71,6 +89,7 @@ export function cancelPublishJob(id: string) {
   return transaction(store => {
     const job = store.publishJobs?.find(j => j.id === id);
     if (!job) throw new ProjectError(404, 'NOT_FOUND', 'Publish job not found.');
+    find(store, job.projectId);
     if (!['scheduled', 'queued'].includes(job.status)) throw new ProjectError(409, 'STATE_CONFLICT', 'Publication has already started.');
     Object.assign(job, {status: 'cancelled', updatedAt: new Date().toISOString()});
     return {result: publicJob(job), changed: true};
@@ -78,10 +97,17 @@ export function cancelPublishJob(id: string) {
 }
 export function claimPublishJob() {
   return transaction(store => {
-    const job = (store.publishJobs ?? []).find(j => j.status === 'queued' || (j.status === 'scheduled' && Date.parse(j.scheduledAt!) <= Date.now()));
+    const job = (store.publishJobs ?? []).find(j => {
+      const project = store.projects.find(p => p.id === j.projectId);
+      const all = store.preferences;
+      const ownerPrefs = !all ? defaults : 'voiceKey' in all ? all as Preferences : (all[project?.ownerId ?? ''] ?? defaults);
+      return project && (j.status === 'queued' || (j.status === 'scheduled' && Date.parse(j.scheduledAt!) <= Date.now())) && ownerPrefs.instagramEnabled;
+    });
     if (!job) return {result: null};
     const project = store.projects.find(p => p.id === job.projectId);
-    if (!project || project.deletedAt || !(store.preferences ?? defaults).instagramEnabled) {
+    const all = store.preferences;
+    const ownerPrefs = !all ? defaults : 'voiceKey' in all ? all as Preferences : (all[project?.ownerId ?? ''] ?? defaults);
+    if (!project || project.deletedAt || !ownerPrefs.instagramEnabled) {
       Object.assign(job, {status: 'cancelled', updatedAt: new Date().toISOString()});
       return {result: null, changed: true};
     }
@@ -93,6 +119,7 @@ export function updatePublishJob(id: string, changes: Partial<Pick<PublishJob, '
   return transaction(store => {
     const job = store.publishJobs?.find(j => j.id === id);
     if (!job) throw new ProjectError(404, 'NOT_FOUND', 'Publish job not found.');
+    find(store, job.projectId);
     Object.assign(job, changes, {updatedAt: new Date().toISOString()});
     return {result: publicJob(job), changed: true};
   });
@@ -103,7 +130,10 @@ export function beginPublication(id: string) {
     const job = store.publishJobs?.find(j => j.id === id);
     if (!job || job.status !== 'preparing') throw new ProjectError(409, 'STATE_CONFLICT', 'Publication is no longer active.');
     find(store, job.projectId);
-    if (!(store.preferences ?? defaults).instagramEnabled || connectionConfig()?.accountId !== job.accountId)
+    const project = store.projects.find(p => p.id === job.projectId);
+    const all = store.preferences;
+    const ownerPrefs = !all ? defaults : 'voiceKey' in all ? all as Preferences : (all[project?.ownerId ?? ''] ?? defaults);
+    if (!ownerPrefs.instagramEnabled || connectionConfig()?.accountId !== job.accountId)
       throw new ProjectError(409, 'STATE_CONFLICT', 'Connection changed or is disconnected.');
     Object.assign(job, {status: 'publishing', updatedAt: new Date().toISOString()});
     return {result: publicJob(job), changed: true};
@@ -126,6 +156,7 @@ export function getPublishJob(id: string) {
   return transaction(store => {
     const job = store.publishJobs?.find(j => j.id === id);
     if (!job) throw new ProjectError(404, 'NOT_FOUND', 'Publish job not found.');
+    find(store, job.projectId);
     return {result: publicJob(job)};
   });
 }

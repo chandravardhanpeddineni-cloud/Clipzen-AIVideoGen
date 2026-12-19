@@ -1,3 +1,4 @@
+import {withPageMember} from '../../src/auth/server';
 import Link from 'next/link';
 import {CinemaWave} from '../../src/ui/CinemaWave';
 import {Icon} from '../../src/ui/Icons';
@@ -7,6 +8,7 @@ import type {ProjectPage} from '../../src/projects/types';
 
 export const dynamic = 'force-dynamic';
 export default async function Dashboard() {
+  return withPageMember(async () => {
   let page: ProjectPage | null = null;
   try {page = await listProjects();} catch (error) {console.error('Could not load project library', error);}
   return <>
@@ -23,4 +25,6 @@ export default async function Dashboard() {
     </section>
     <ProjectLibrary initial={page}/>
   </>;
+
+  });
 }

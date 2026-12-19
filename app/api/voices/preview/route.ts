@@ -1,9 +1,11 @@
 import {NextResponse} from 'next/server';
 import {body, failure} from '../../../../src/projects/http';
+import {withMemberRoute} from '../../../../src/auth/server';
 
 export const runtime = 'nodejs';
 const samples = new Map<string, ArrayBuffer>();
 export async function POST(request: Request) {
+  return withMemberRoute(request, async () => {
   try {
     const {voiceKey} = await body(request);
     if (voiceKey !== 'indian-male' && voiceKey !== 'indian-female') {
@@ -26,4 +28,5 @@ export async function POST(request: Request) {
     }
     return new Response(audio, {headers: {'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store'}});
   } catch (error) {return failure(error);}
+  });
 }

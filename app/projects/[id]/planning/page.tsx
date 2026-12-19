@@ -1,9 +1,11 @@
+import {withPageMember} from '../../../../src/auth/server';
 import {notFound, redirect} from 'next/navigation';
 import {getProject, getPlanningJob, ProjectError} from '../../../../src/projects/store';
 import {PlanningStatus} from '../../../../src/ui/PlanningStatus';
 
 export const dynamic = 'force-dynamic';
 export default async function PlanningPage({params, searchParams}: {params: Promise<{id: string}>; searchParams: Promise<{job?: string}>}) {
+  return withPageMember(async () => {
   const {id} = await params;
   try {
     const project = await getProject(id);
@@ -13,4 +15,6 @@ export default async function PlanningPage({params, searchParams}: {params: Prom
     if (job.projectId !== id) notFound();
     return <PlanningStatus jobId={jobId} projectId={id}/>;
   } catch (error) {if (error instanceof ProjectError && error.status === 404) notFound(); throw error;}
+
+  });
 }

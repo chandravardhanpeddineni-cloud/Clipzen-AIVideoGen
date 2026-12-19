@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useState, type ReactNode} from 'react';
 import {BrandMark, Icon} from './Icons';
+import {MemberControls} from './MemberControls';
 
 const links = [
   {href: '/dashboard', label: 'Dashboard', icon: 'dashboard' as const},
@@ -15,6 +16,7 @@ export function WorkspaceShell({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const current = links.find(link => pathname === link.href || (pathname === '/' && link.href === '/dashboard'));
+  if (pathname === '/sign-in') return <>{children}</>;
   return <div className="workspace">
     <div className="mobile-bar">
       <Link href="/dashboard" className="brand" onClick={() => setMenuOpen(false)}><BrandMark/><span>Clipzen</span></Link>
@@ -29,7 +31,7 @@ export function WorkspaceShell({children}: {children: ReactNode}) {
       <div className="sidebar-footer"><div className="workspace-avatar"><Icon name="layers"/></div><div><strong>Clipzen Studio</strong><small>Internal workspace</small></div></div>
     </aside>
     <main className="main-area">
-      <div className="topbar"><span>Workspace <span className="crumb-separator">/</span> <strong>{current?.label ?? 'Dashboard'}</strong></span><span className="studio-indicator"><i/> Studio</span></div>
+      <div className="topbar"><span>Workspace <span className="crumb-separator">/</span> <strong>{current?.label ?? 'Dashboard'}</strong></span><div className="topbar-actions"><span className="studio-indicator"><i/> Studio</span><MemberControls/></div></div>
       <div className="page-content">{children}</div>
     </main>
   </div>;

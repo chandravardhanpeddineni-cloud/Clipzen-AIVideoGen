@@ -1,3 +1,4 @@
+import {withMemberRoute} from '../../../../../src/auth/server';
 import {after, NextResponse} from 'next/server';
 import {approveVersion, enqueueWork, restoreVersion, saveVisualVersion, ProjectError} from '../../../../../src/projects/store';
 import {body, failure} from '../../../../../src/projects/http';
@@ -6,6 +7,7 @@ import {dispatchJob} from '../../../../../src/workflow/dispatch';
 export const runtime = 'nodejs';
 export const maxDuration = 3600;
 export async function POST(request: Request, {params}: {params: Promise<{id: string; action: string}>}) {
+  return withMemberRoute(request, async () => {
   try {
     const {id, action} = await params, input = await body(request);
     if (action === 'approve') return NextResponse.json(await approveVersion(id, input.versionId, input.expectedRevision));
@@ -17,4 +19,6 @@ export async function POST(request: Request, {params}: {params: Promise<{id: str
     if (job.status === 'queued') after(() => dispatchJob(job.jobId));
     return NextResponse.json(job, {status: 202});
   } catch (error) {return failure(error);}
+
+  });
 }
