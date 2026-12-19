@@ -6,7 +6,7 @@ This is the source of truth for implementation progress. Update it whenever code
 
 ## Current milestone
 
-The local creation-to-export workflow includes concept-focused, narration-timed animation and a six-scene quality preview across the water cycle, blood circulation and solar power. Account access and production deployment remain incomplete. Instagram publishing has a configured-account adapter and local scheduling, with live publishing unverified.
+The local creation-to-export workflow includes concept-focused, narration-timed animation, a six-scene quality preview across the water cycle, blood circulation and solar power, and a deterministic offline end-to-end workflow check. Account access and production deployment remain incomplete. Instagram publishing has a configured-account adapter and local scheduling, with live publishing unverified.
 
 ## Feature ledger
 
@@ -26,16 +26,18 @@ The local creation-to-export workflow includes concept-focused, narration-timed 
 | F12 | Publishing and scheduling | Partial | Confirmation, scheduled/immediate job records, local scheduler, activity and cancellation, plus configured Instagram adapter. Live publication unverified. |
 | F13 | Release readiness | Partial | Local automated tests and production build pass. Shared deployment, durable infrastructure and live end-to-end verification remain outstanding. |
 | F14 | Visual scene editor | Complete locally | Edit scene subjects, labels, positions, sizes and animation cues. Save as a new reviewable storyboard version with revision checks. |
+| F15 | Offline end-to-end generation check | Complete locally | Exercises planning, visual-version editing, narration handoff, Remotion rendering, MP4 streams and caption export with deterministic provider fixtures. Live provider verification remains outstanding. |
 
 ## Implementation evidence
 
 - `src/projects/` and `app/api/projects/` implement local project storage, revisions and API routes.
 - `src/planning/` and `src/workflow/` implement planning, revision, narration, render and publication jobs. `src/media/` creates timing data and caption exports.
 - `src/ui/VisualSceneEditor.tsx` and the visual action in `app/api/projects/[id]/[action]/route.ts` edit a diagram and create a new version through the project store.
+- `npm run test:e2e` runs the offline planning-to-MP4 workflow check in `scripts/e2e-workflow.ts`.
 - `src/ui/` and `app/projects/` provide the Cinema creation, review, render, playback, caption and publishing screens. `app/settings/` provides workspace preferences and publishing activity.
 - `scripts/render-project.ts` renders a pinned version and caption revision with Remotion. The original command-line prototype remains available.
 - `src/projects/mongo-store.ts` adds an opt-in MongoDB transaction adapter. An isolated local replica-set smoke test passed create/read/update/list/delete. Atlas itself remains unverified.
-- `npm test` passed 8 tests covering drafts, planning, versions, caption revisions, job cancellation and local publication scheduling.
+- `npm test` passed 11 tests covering drafts, planning, visual illustration validation, versions, caption revisions, job cancellation and local publication scheduling.
 - `npm run typecheck` and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed.
 - `npm run test:mongodb` passed against an isolated local MongoDB replica set.
 - `npm run test:api` passed an isolated production API and page smoke test with fixture media.
@@ -111,3 +113,15 @@ Record each feature's acceptance criteria, affected files, verification results 
 **Verification** — `npm run typecheck`, `git diff --check`, and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed. Automated tests were not run in this fix pass.
 
 **Limitations** — Stale recovery waits ten minutes from the last job update. Workers in a separate process cannot be signaled by the current server, but their attempt-specific props, bundles and video IDs keep their work isolated. Distributed durable workers and shared deployment remain outside the verified local workflow.
+
+## Offline end-to-end generation — 2026-12-19
+
+**Acceptance criteria** — Run the real local project workflow from storyboard generation through visual edit, narration, video render and caption export, using isolated data and no provider network calls.
+
+**Implemented** — Added `npm run test:e2e`. It supplies a deterministic Gemini response to the real planning client, saves a scene illustration as a new version, provides test narration audio at the narration boundary, executes the queued Remotion render, and checks exported VTT captions plus the MP4's video and audio streams and dimensions. Project and media artifacts use a temporary directory. The test removes its job-specific Remotion bundle directory after completion and asserts that it is absent.
+
+**Files** — scripts/e2e-workflow.ts, src/workflow/runner.ts, package.json, Project Status.md.
+
+**Verification** — `npm run test:e2e` passed, including the assertion that the job-specific bundle directory is removed. `npm test` passed all 11 tests. `npm run typecheck`, `git diff --check`, and `CLIPZEN_DISABLE_SCHEDULER=1 npm run build` passed.
+
+**Limitations** — Gemini output and narration are deterministic fixtures. This verifies local orchestration, caption export and Remotion encoding, but does not test live Gemini or ElevenLabs service availability or voice quality.

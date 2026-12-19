@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:render": "tsx scripts/smoke-render.ts",
+    "test:e2e": "tsx scripts/e2e-workflow.ts",
     "test:api": "tsx scripts/smoke-api.ts",
     "test:mongodb": "tsx scripts/smoke-mongodb.ts",
     "demo:visuals:prepare": "tsx scripts/prepare-visual-demo.ts",
