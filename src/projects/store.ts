@@ -4,6 +4,7 @@ import {join, resolve} from 'node:path';
 import type {Project, ProjectCard, ProjectPage, VoiceKey} from './types';
 import type {PlanningJob, PlanningVersion, JobRef} from '../planning/types';
 import type {Plan} from '../types';
+import {parseIllustration} from '../visuals/spec';
 import type {CaptionTrack, Voiceover, Video, WorkInput} from '../workflow/types';
 import type {PublishJob, Preferences} from '../workflow/publishing-types';
 import {mongoTransaction} from './mongo-store';
@@ -198,15 +199,17 @@ export async function runPlanningJob(id: string, planner: (topic: string, notes:
       return {result: null, changed: true};
     }
     Object.assign(job, {status: 'running', phase: 'Writing the storyboard', updatedAt: new Date().toISOString()});
-    return {result: {topic: project.topic, notes: project.notes, sourceUrl: project.sourceUrl}, changed: true};
+    return {result: {topic: project.topic, notes: project.notes, sourceUrl: project.sourceUrl, attempt: job.attempt}, changed: true};
   });
   if (!input) return;
+  const attempt = input.attempt;
   try {
     const plan = await planner(input.topic, input.notes, input.sourceUrl);
     if (!Array.isArray(plan.scenes) || plan.scenes.length < 4 || plan.scenes.length > 7) throw new Error('Invalid scene count.');
     await transaction(store => {
       const job = store.jobs?.find(j => j.id === id) ?? missing();
       const project = store.projects.find(p => p.id === job.projectId);
+      if (job.status !== 'running' || job.attempt !== attempt) return {result: null};
       if (!project || project.deletedAt || project.activeJobId !== id) {
         Object.assign(job, {status: 'cancelled', phase: 'Cancelled', updatedAt: new Date().toISOString()});
         return {result: null, changed: true};
@@ -223,6 +226,7 @@ export async function runPlanningJob(id: string, planner: (topic: string, notes:
     await transaction(store => {
       const job = store.jobs?.find(j => j.id === id) ?? missing();
       const project = store.projects.find(p => p.id === job.projectId);
+      if (job.status !== 'running' || job.attempt !== attempt) return {result: null};
       const now = new Date().toISOString();
       Object.assign(job, {status: 'failed', phase: 'Planning failed', updatedAt: now,
         error: {code: 'PLANNING_FAILED', message: 'Could not generate the storyboard. Check the planner configuration or try again.', retryable: true}});
@@ -232,12 +236,12 @@ export async function runPlanningJob(id: string, planner: (topic: string, notes:
   }
 }
 
-export function recoverPlanningJob(id: string): Promise<PlanningJob> {
+export function recoverStaleJob(id: string): Promise<PlanningJob> {
   return transaction(store => {
     const job = store.jobs?.find(j => j.id === id) ?? missing();
     find(store, job.projectId);
-    if (job.status === 'running' && Date.now() - Date.parse(job.updatedAt) > 120000) {
-      Object.assign(job, {status: 'queued', phase: 'Waiting to retry planning', updatedAt: new Date().toISOString()});
+    if (job.status === 'running' && Date.now() - Date.parse(job.updatedAt) > 10 * 60000) {
+      Object.assign(job, {status: 'queued', phase: 'Waiting to retry', attempt: job.attempt + 1, updatedAt: new Date().toISOString()});
       return {result: publicJob(job), changed: true};
     }
     return {result: publicJob(job)};
@@ -271,6 +275,38 @@ export function restoreVersion(projectId: string, versionId: unknown, revision: 
       versionNumber: (versions[0]?.versionNumber ?? 0) + 1, approvedAt: null, createdAt: now, instruction: 'Restored version ' + base.versionNumber};
     (store.versions ??= []).push(version);
     Object.assign(project, {currentVersionId: version.id, approvedVersionId: null, status: 'reviewing', revision: project.revision + 1, updatedAt: now});
+    return {result: version, changed: true};
+  });
+}
+export function saveVisualVersion(projectId: string, input: Record<string, unknown>) {
+  return transaction(store => {
+    const project = find(store, projectId);
+    if (project.revision !== input.expectedRevision || project.activeJobId ||
+      project.currentVersionId !== input.versionId) {
+      throw new ProjectError(409, 'STATE_CONFLICT', 'The storyboard changed. Reload before saving visual edits.');
+    }
+    const base = store.versions?.find(v => v.id === input.versionId && v.projectId === projectId) ?? missing();
+    if (!Number.isInteger(input.sceneIndex) || (input.sceneIndex as number) < 0 || (input.sceneIndex as number) >= base.plan.scenes.length) {
+      return invalid('Choose a scene in the current storyboard.');
+    }
+    const sceneIndex = input.sceneIndex as number;
+    const illustration = parseIllustration(input.illustration);
+    if (!illustration) return invalid('The visual needs valid subjects and animation cues.');
+    for (const cue of illustration.cues) {
+      if (cue.at && !base.plan.scenes[sceneIndex].narration.toLowerCase().includes(cue.at.toLowerCase())) {
+        return invalid('Each timing phrase must appear in the scene narration.');
+      }
+    }
+    const now = new Date().toISOString();
+    const versions = (store.versions ?? []).filter(v => v.projectId === projectId);
+    const scenes = base.plan.scenes.map((scene, index) => index === sceneIndex ? {...scene, illustration} : scene);
+    const version: PlanningVersion = {...base, id: 'ver_' + randomUUID(),
+      plan: {...base.plan, scenes}, parentVersionId: base.id,
+      versionNumber: (Math.max(0, ...versions.map(v => v.versionNumber)) + 1),
+      approvedAt: null, createdAt: now, instruction: 'Edited visual for scene ' + (sceneIndex + 1)};
+    (store.versions ??= []).push(version);
+    Object.assign(project, {currentVersionId: version.id, approvedVersionId: null,
+      status: 'reviewing', revision: project.revision + 1, updatedAt: now});
     return {result: version, changed: true};
   });
 }

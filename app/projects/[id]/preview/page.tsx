@@ -7,6 +7,6 @@ export default async function PreviewPage({params}: {params: Promise<{id: string
   try {
     const bundle = await workflowBundle(id);
     if (!bundle.video) redirect('/projects/' + id);
-    return <VideoPreview project={bundle.project} video={bundle.video} track={await getTrack(bundle.video.trackId)}/>;
+    return <VideoPreview project={bundle.project} video={bundle.video} track={await getTrack(bundle.video.trackId, bundle.video.captionRevision)}/>;
   } catch (error) {if (error instanceof ProjectError && error.status === 404) notFound(); throw error;}
 }

@@ -170,3 +170,16 @@ select { background: var(--canvas); color: var(--text); border: 1px solid var(--
 .scene-audio { margin-top: 14px; }
 .scene-audio audio { width: min(100%, 430px); }
 .scene-audio .caption-preview { font-size: 13px; color: var(--mint); }
+.storyboard-art { margin: 15px 0; background: #f4efe3; border: 1px solid #d8ccb5; border-radius: 12px; overflow: hidden; }
+.storyboard-art svg { display: block; width: min(100%, 560px); max-height: 320px; margin: auto; }
+.visual-editor { margin-top: 14px; }
+.visual-editor-panel { display: grid; gap: 16px; margin-top: 14px; padding: 18px; background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; }
+.visual-editor-panel h3 { margin: 4px 0 0; }
+.visual-editor-preview .storyboard-art { margin: 0; }
+.visual-editor-objects, .visual-editor-cues { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.visual-editor-object, .visual-editor-cue { display: grid; align-content: start; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.visual-editor-object label, .visual-editor-cue label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.visual-editor-object input:not([type="range"]), .visual-editor-cue input:not([type="range"]) { min-width: 0; width: 100%; padding: 10px 12px; background: var(--canvas); color: var(--text); border: 1px solid var(--line); border-radius: 9px; font: inherit; }
+.visual-editor-object input[type="range"], .visual-editor-cue input[type="range"] { width: 100%; accent-color: var(--mint); }
+.visual-editor-heading { display: flex; justify-content: space-between; align-items: center; color: var(--text); }
+.visual-editor-position { display: grid; gap: 10px; }

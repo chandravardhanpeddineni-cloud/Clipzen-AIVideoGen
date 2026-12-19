@@ -3,6 +3,9 @@ import {AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurre
 import type {TimedScene, VideoProps} from '../types';
 import {AnimatedInternetDiagram, internetSceneTitles} from './AnimatedInternetDiagram';
 import {OpeningDiagram} from './OpeningDiagram';
+import {ConceptIllustration} from './ConceptIllustration';
+import {MemoryDiagram} from './MemoryDiagram';
+import {parseIllustration, legacyIllustration} from '../visuals/spec';
 
 const ink = '#204638';
 const muted = '#536353';
@@ -57,6 +60,9 @@ const SceneView: React.FC<{scene: TimedScene; index: number; total: number; titl
   const time = frame / fps;
   const caption = scene.captions.find(c => time >= c.start && time < c.end);
   const useInternetDiagram = title.toLowerCase() === 'how the internet works' && internetSceneTitles.includes(scene.title);
+  const memorySceneIndex = ['introduction to memory', 'what is ram?', 'understanding rom', 'comparing performance', 'when do we use them?', 'recap of memory types'].indexOf(scene.title.trim().toLowerCase());
+  const useMemoryDiagram = /\bram\b/i.test(title) && /\brom\b/i.test(title) && memorySceneIndex >= 0;
+  const illustration = parseIllustration(scene.illustration) ?? legacyIllustration(scene);
   const isOverview = scene.role === 'intro' || scene.role === 'recap';
   const progress = interpolate(frame, [0, scene.durationInFrames], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return <AbsoluteFill style={{background: '#f4efe3', color: ink, fontFamily: '"Avenir Next", Avenir, "Segoe UI", sans-serif', overflow: 'hidden'}}>
@@ -71,7 +77,7 @@ const SceneView: React.FC<{scene: TimedScene; index: number; total: number; titl
       <svg aria-hidden="true" viewBox="0 0 960 260" preserveAspectRatio="none" style={{position: 'absolute', bottom: 0, width: '100%', height: '28%', opacity: 0.7}}>
         {[0, 1, 2, 3].map(i => <path key={i} d={`M0 ${42 + i * 35} Q220 ${-30 + i * 35} 470 ${64 + i * 35} T960 ${52 + i * 35}`} fill="none" stroke="#ded3bc" strokeWidth="2"/>)}
       </svg>
-      {isOverview ? <OpeningDiagram scene={scene} internet={title.toLowerCase() === 'how the internet works'}/> : useInternetDiagram ? <AnimatedInternetDiagram scene={scene}/> : <Diagram scene={scene}/>}
+      {useMemoryDiagram ? <MemoryDiagram scene={scene} index={memorySceneIndex}/> : useInternetDiagram || (isOverview && title.toLowerCase() === 'how the internet works') ? (isOverview ? <OpeningDiagram scene={scene} internet/> : <AnimatedInternetDiagram scene={scene}/>) : illustration ? <ConceptIllustration scene={{...scene, illustration}}/> : isOverview ? <OpeningDiagram scene={scene} internet={title.toLowerCase() === 'how the internet works'}/> : useInternetDiagram ? <AnimatedInternetDiagram scene={scene}/> : <Diagram scene={scene}/>}
     </div>
     <div style={{position: 'absolute', top: 1460, left: 76, right: 76, minHeight: 150, display: 'flex', alignItems: 'center'}}>
       {caption && <div style={{background: '#204638', color: '#fffaf0', borderRadius: 7, padding: '20px 27px', fontSize: 40, lineHeight: 1.25, fontWeight: 600}}>{caption.text}</div>}

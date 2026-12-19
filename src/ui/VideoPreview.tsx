@@ -46,8 +46,8 @@ export function VideoPreview({project, video, track}: {project: Project; video: 
     <div className="preview-layout"><div><video className="video-player" controls playsInline preload="metadata" src={'/api/videos/' + video.id + '/media'}>
       Video playback is unavailable.</video>
       <div className="form-actions review-toolbar"><a className="button primary" href={'/api/videos/' + video.id + '/media?download=1'}>Download MP4</a>
-        <a className="button secondary" href={'/api/captions/' + video.trackId + '/export?format=srt&revision=' + revision}>SRT</a>
-        <a className="button secondary" href={'/api/captions/' + video.trackId + '/export?format=vtt&revision=' + revision}>VTT</a></div>
+        <a className="button secondary" href={'/api/captions/' + video.trackId + '/export?format=srt&revision=' + video.captionRevision}>SRT</a>
+        <a className="button secondary" href={'/api/captions/' + video.trackId + '/export?format=vtt&revision=' + video.captionRevision}>VTT</a></div>
     </div><div className="planning-panel caption-panel"><h2>Caption editor</h2><p>Text and timing changes are saved as a new caption revision. The existing MP4 stays unchanged.</p>
       {track && <><div className="caption-list">{entries.map((entry, index) => <div className="caption-row" key={entry.id}>
         <span className="eyebrow">Caption {index + 1}</span>

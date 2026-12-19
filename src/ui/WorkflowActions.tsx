@@ -7,6 +7,9 @@ import type {Project} from '../projects/types';
 import type {PlanningJob, PlanningVersion, JobRef} from '../planning/types';
 import type {Voiceover} from '../workflow/types';
 import {SceneAudio} from './SceneAudio';
+import {StoryboardArt} from './StoryboardArt';
+import {VisualSceneEditor} from './VisualSceneEditor';
+import type {Illustration} from '../visuals/spec';
 
 export function JobProgress({id, projectId}: {id: string; projectId: string}) {
   const router = useRouter();
@@ -59,11 +62,6 @@ export function JobProgress({id, projectId}: {id: string; projectId: string}) {
   </div>;
 }
 
-function SceneDiagram({labels, visual}: {labels: string[]; visual: string}) {
-  return <div className={'scene-diagram ' + (visual === 'compare' ? 'compare' : '')} aria-label={'Visual sequence: ' + labels.join(', ')}>
-    {labels.map((label, i) => <div className="diagram-part" key={i}><span className="diagram-node">{String(i + 1).padStart(2, '0')}</span><span>{label}</span></div>)}
-  </div>;
-}
 export function StoryboardReview({project, versions, voice}: {project: Project; versions: PlanningVersion[]; voice: Voiceover | null}) {
   const router = useRouter();
   const current = versions.find(v => v.id === project.currentVersionId) ?? versions[0];
@@ -102,6 +100,14 @@ export function StoryboardReview({project, versions, voice}: {project: Project; 
     catch (err) {setError(err instanceof Error ? err.message : 'Restore failed.');}
     finally {setBusy(false);}
   }
+  async function saveVisual(sceneIndex: number, illustration: Illustration) {
+    setBusy(true); setError('');
+    try {
+      await post('visual', {versionId: current.id, expectedRevision: project.revision, sceneIndex, illustration});
+      router.refresh();
+    } catch (err) {setError(err instanceof Error ? err.message : 'Could not save the visual.');}
+    finally {setBusy(false);}
+  }
   if (!current) return <p>No storyboard available.</p>;
   const active = project.activeJobId || localJob;
   const busyJob = Boolean(project.activeJobId);
@@ -117,7 +123,9 @@ export function StoryboardReview({project, versions, voice}: {project: Project; 
     {showScript && <div className="planning-panel">{current.plan.scenes.map((s, i) => <p key={i}>{s.narration}</p>)}</div>}
     <div className="scene-list">{current.plan.scenes.map((scene, i) => <article className="scene-card" key={i}>
       <p className="eyebrow">Scene {i + 1} · {scene.visual}</p><h2>{scene.title}</h2>
-      <SceneDiagram labels={scene.labels} visual={scene.visual}/><p>{scene.narration}</p>
+      <StoryboardArt scene={scene}/><p>{scene.narration}</p>
+      <VisualSceneEditor key={current.id + '-' + i} scene={scene} disabled={busy || busyJob}
+        onSave={illustration => saveVisual(i, illustration)}/>
       {voice?.scenes[i] && <SceneAudio voiceId={voice.id} index={i} scene={voice.scenes[i]}/>}
     </article>)}</div>
     <form className="planning-panel draft-form" onSubmit={(e: FormEvent) => {e.preventDefault(); void work('revise');}}>
